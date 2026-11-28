@@ -1,5 +1,12 @@
 {
   "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    // Зависимости общих пакетов из ../packages берутся из mobile/node_modules — как в metro.config.js
+    // и jest.config.js. Новую зависимость пакета добавьте сюда и в dependencies приложения.
+    "paths": {
+      "openapi-fetch": ["./node_modules/openapi-fetch"]
+    }
+  },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["**/node_modules", "**/Pods"]
 }
