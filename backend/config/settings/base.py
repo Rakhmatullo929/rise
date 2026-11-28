@@ -45,6 +45,9 @@ INSTALLED_APPS = [
     "apps.tryon",
     "apps.analytics",
     "apps.devices",
+    "apps.ops",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
 ]
 
 MIDDLEWARE = [
@@ -55,6 +58,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -163,6 +167,13 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
     "PAGE_SIZE": 24,
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
+    # Общие лимиты запросов с одного адреса и от одного покупателя. Запросы сайта изнутри Docker не считаются.
+    "DEFAULT_THROTTLE_CLASSES": ["apps.core.throttling.ClientRateThrottle", "apps.core.throttling.UserThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "client": env("THROTTLE_ANON", default="300/min"),
+        "user": env("THROTTLE_USER", default="600/min"),
+    },
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=1),
 }
 
 SIMPLE_JWT = {
@@ -221,6 +232,12 @@ FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
 FCM_SERVICE_ACCOUNT_JSON = env("FCM_SERVICE_ACCOUNT_JSON", default="")
 STORE_PHONE = env("STORE_PHONE", default="+998509008858")
 
+# Второй фактор для входа в админку (TOTP). На сервере включён всегда.
+ADMIN_REQUIRE_2FA = env.bool("ADMIN_REQUIRE_2FA", default=False)
+# Оповещения команде: чат в Telegram (бот — TELEGRAM_BOT_TOKEN) и ожидается ли ежедневная резервная копия.
+TELEGRAM_OPS_CHAT_ID = env("TELEGRAM_OPS_CHAT_ID", default="")
+BACKUP_EXPECTED = env.bool("BACKUP_EXPECTED", default=False)
+
 # Уведомление о новых заказах в Telegram: бот и чат операторов. Пусто — не отправляем.
 TELEGRAM_ORDERS_CHAT_ID = env("TELEGRAM_ORDERS_CHAT_ID", default="")
 
@@ -249,6 +266,7 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE: dict = {
     "orders-expire-unpaid": {"task": "apps.orders.tasks.expire_unpaid_orders", "schedule": 60.0},
     "tryon-purge-expired": {"task": "apps.tryon.tasks.purge_expired", "schedule": 60.0 * 60},
+    "ops-checks": {"task": "apps.ops.tasks.run_checks", "schedule": 60.0 * 5},
 }
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")

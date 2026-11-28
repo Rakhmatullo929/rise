@@ -28,3 +28,7 @@ backend/private/
 # Отчёты сквозных тестов
 e2e/test-results/
 e2e/playwright-report/
+
+# Резервные копии и история выкладок на сервере
+infra/backups/
+infra/releases.log

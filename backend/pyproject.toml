@@ -24,6 +24,8 @@ dependencies = [
     "requests>=2.32",
     "opencv-python-headless>=4.11,<5",
     "pyjwt[crypto]>=2.10",
+    "django-otp>=1.6",
+    "qrcode>=8",
 ]
 
 [dependency-groups]

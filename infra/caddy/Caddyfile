@@ -33,7 +33,12 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		# Год HTTPS без исключений. Поддомены не включаем, пока не все работают по HTTPS.
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		-Server
+		-X-Powered-By
 	}
 
 	log {

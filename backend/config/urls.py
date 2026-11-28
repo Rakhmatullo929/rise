@@ -28,6 +28,12 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static("/media/", document_root=settings.MEDIA_ROOT)
 
+if settings.ADMIN_REQUIRE_2FA:
+    from django_otp.admin import OTPAdminSite
+
+    # Вход в админку — пароль и код из приложения-аутентификатора (manage.py admin_2fa <телефон>).
+    admin.site.__class__ = OTPAdminSite
+
 admin.site.site_header = "Rise — управление магазином"
 admin.site.site_title = "Rise"
 admin.site.index_title = "Разделы"

@@ -166,6 +166,21 @@ cd mobile && npm run android
 | `FASHN_API_KEY`, `FASHN_MODEL` | Ключ FASHN и модель: `tryon-v1.6` (по умолчанию) или `tryon-max` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Ключ и id модели изображений Google для запасного провайдера |
 
+## Приложение и эксплуатация
+
+| Переменная | Что это |
+| --- | --- |
+| `APPLE_CLIENT_IDS` | Bundle id приложения (`luxury.rise.app`) для входа с Apple |
+| `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` | Push через Firebase: id проекта и JSON ключа сервисного аккаунта |
+| `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Для сайта: связь rise.luxury с приложениями, ссылки открываются в приложении |
+| `TELEGRAM_OPS_CHAT_ID` | Чат команды для оповещений: диск, платежи, примерочная, резервные копии |
+| `ADMIN_REQUIRE_2FA` | Второй фактор для админки; на сервере включён по умолчанию (`manage.py admin_2fa <телефон>`) |
+| `BACKUP_EXPECTED` | Ждать ли ежедневную резервную копию (на сервере — да) |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`, `BACKUP_KEEP_DAYS` | Хранилище для резервных копий (`infra/backup.sh`) |
+| `THROTTLE_ANON`, `THROTTLE_USER`, `NUM_PROXIES` | Лимиты запросов с одного адреса и от одного покупателя |
+
+Выкладка, откат, резервные копии и действия при сбое — `docs/RUNBOOK.md`. Приложение в магазины — `mobile/fastlane/README.md` и `docs/STORE.md`.
+
 ## Как менять API
 
 1. Меняете модели, сериализаторы или представления в `backend/`.
