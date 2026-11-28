@@ -24,4 +24,7 @@ def api_exception_handler(exc, context):
         body = {"code": code, "message": str(detail)}
 
     response.data = {"error": body}
+    wait = getattr(exc, "wait_seconds", None)
+    if wait:
+        response["Retry-After"] = str(wait)
     return response

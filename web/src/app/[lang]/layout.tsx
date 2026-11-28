@@ -4,6 +4,7 @@ import { Onest } from "next/font/google";
 import { LOCALES } from "@rise/shared";
 
 import { SiteFooter } from "@/components/site-footer";
+import { SessionProvider } from "@/components/session/session-provider";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 
@@ -25,13 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
-  const locale = await getLocale();
+  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
     <html lang={locale} className={`${onest.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
-        <SiteHeader />
-        <div className="flex flex-1 flex-col">{children}</div>
-        <SiteFooter />
+        <SessionProvider locale={locale} dict={dict}>
+          <SiteHeader />
+          <div className="flex flex-1 flex-col">{children}</div>
+          <SiteFooter />
+        </SessionProvider>
       </body>
     </html>
   );

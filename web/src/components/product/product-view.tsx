@@ -8,6 +8,8 @@ import type { Locale } from "@rise/shared";
 
 import { Price } from "@/components/price";
 import { Badge } from "@/components/product-card";
+import { useSession } from "@/components/session/session-provider";
+import { apiErrorMessage } from "@/lib/browser-api";
 
 type Product = Schemas["ProductDetail"];
 
@@ -46,7 +48,29 @@ export function ProductView({
   const [colorSlug, setColorSlug] = useState(startColor);
   const [size, setSize] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [adding, setAdding] = useState(false);
   const chart = useRef<HTMLDialogElement>(null);
+  const session = useSession();
+  const inWishlist = session.wishlist.has(product.slug);
+
+  const addToCart = async () => {
+    if (hasSizes && !size) {
+      setNotice(labels.chooseSize);
+      return;
+    }
+    if (!selected) {
+      return;
+    }
+    setAdding(true);
+    const { data, error } = await session.api.POST("/api/v1/cart/items", { body: { variant_id: selected.id, quantity: 1 } });
+    setAdding(false);
+    if (data) {
+      session.setCart(data);
+      setNotice(session.dict.cart.added);
+    } else {
+      setNotice(apiErrorMessage(error, session.dict.errors));
+    }
+  };
 
   const color = product.colors.find((c) => c.slug === colorSlug) ?? product.colors[0];
   const variants = useMemo(() => product.variants.filter((v) => v.color === colorSlug), [product.variants, colorSlug]);
@@ -163,16 +187,34 @@ export function ProductView({
         )}
         {!hasSizes && selected?.stock_level === "out" && <p className="mt-6 text-sm text-brick">{labels.outOfStock}</p>}
 
-        <button
-          type="button"
-          disabled={!hasSizes && selected?.stock_level === "out"}
-          onClick={() => setNotice(hasSizes && !size ? labels.chooseSize : labels.cartSoon)}
-          className="mt-7 h-14 rounded-sm bg-ink text-base font-semibold text-white disabled:opacity-50"
-        >
-          {labels.addToCart}
-        </button>
+        <div className="mt-7 flex gap-2">
+          <button
+            type="button"
+            disabled={adding || (!hasSizes && selected?.stock_level === "out")}
+            onClick={() => void addToCart()}
+            className="h-14 flex-1 rounded-sm bg-ink text-base font-semibold text-white disabled:opacity-50"
+          >
+            {labels.addToCart}
+          </button>
+          <button
+            type="button"
+            onClick={() => void session.toggleWish(product.slug)}
+            aria-pressed={inWishlist}
+            aria-label={inWishlist ? session.dict.wishlist.remove : session.dict.wishlist.add}
+            className="flex size-14 items-center justify-center rounded-sm border border-line-strong hover:border-ink"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill={inWishlist ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+          </button>
+        </div>
         <p role="status" className="mt-3 min-h-5 text-sm text-graphite">
           {notice}
+          {notice === session.dict.cart.added && (
+            <a href={`/${locale}/cart`} className="ml-2 text-ink underline">
+              {session.dict.cart.open}
+            </a>
+          )}
         </p>
 
         <ul className="mt-3 border-t border-line">

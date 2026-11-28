@@ -2,7 +2,7 @@
 
 import os
 
-os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-a-secret")
+os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-a-secret-key-long-enough-for-hs256")
 os.environ.setdefault("DATABASE_URL", "postgres://rise:rise@localhost:5432/rise")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 os.environ.setdefault("LOG_FORMAT", "plain")

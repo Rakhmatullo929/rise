@@ -6,6 +6,7 @@ import { formatPhone, type Locale } from "@rise/shared";
 
 import { LanguageSwitcher, LanguageSwitcherFallback } from "@/components/language-switcher";
 import { SearchBox } from "@/components/search-box";
+import { HeaderActions } from "@/components/session/header-actions";
 import { getCategories } from "@/lib/data";
 import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionaries";
 import { catalogHref } from "@/lib/urls";
@@ -76,7 +77,7 @@ export async function SiteHeader() {
           >
             RISE
           </Link>
-          <div className="w-full min-w-0 lg:max-w-sm lg:justify-self-end">
+          <div className="flex w-full min-w-0 items-center gap-2 lg:max-w-md lg:justify-self-end">
             <SearchBox
               locale={locale}
               labels={{
@@ -86,6 +87,7 @@ export async function SiteHeader() {
                 submit: dict.search.submit,
               }}
             />
+            <HeaderActions />
           </div>
         </div>
       </div>

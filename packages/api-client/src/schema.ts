@@ -4,6 +4,251 @@
  */
 
 export interface paths {
+    "/api/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Работает и для гостя, и для вошедшего: нужен, чтобы привязать сервис к текущему аккаунту. */
+        post: operations["auth_google"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/request-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_request_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/verify-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_verify_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Какие способы входа настроены: сайт и приложение показывают только их. */
+        get: operations["auth_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Новая пара токенов. Старый refresh-токен после этого не работает. */
+        post: operations["auth_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_register_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register/request-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_register_request_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register/verify-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_register_verify_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Работает и для гостя, и для вошедшего: нужен, чтобы привязать сервис к текущему аккаунту. */
+        post: operations["auth_telegram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Корзина гостя (по токену гостя) или покупателя. При каждом показе сверяется с каталогом. */
+        get: operations["cart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cart_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["cart_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["cart_update"];
+        trace?: never;
+    };
     "/api/v1/catalog/categories": {
         parameters: {
             query?: never;
@@ -138,10 +383,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        /** @description Удаление аккаунта: персональные данные стираются, войти в него больше нельзя. */
+        delete: operations["me_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["me_update"];
+        trace?: never;
+    };
+    "/api/v1/me/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_addresses_list"];
+        put?: never;
+        post: operations["me_addresses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_addresses_retrieve"];
+        put: operations["me_addresses_update"];
+        post?: never;
+        delete: operations["me_addresses_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["me_addresses_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/me/phone/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["me_phone_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/phone/request-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Для вошедших через Google или Telegram: подтвердить телефон перед первым заказом. */
+        post: operations["me_phone_request_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["wishlist"];
+        put?: never;
+        post: operations["wishlist_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["wishlist_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Address: {
+            readonly id: number;
+            /**
+             * Название
+             * @description Дом, работа
+             */
+            label?: string;
+            /** Город или район */
+            city: string;
+            /** Улица */
+            street: string;
+            /** Дом */
+            house: string;
+            /** Квартира */
+            apartment?: string;
+            /** Ориентир */
+            landmark?: string;
+            /** Комментарий курьеру */
+            comment?: string;
+            /** Основной */
+            is_default?: boolean;
+        };
+        AddressRequest: {
+            /**
+             * Название
+             * @description Дом, работа
+             */
+            label?: string;
+            /** Город или район */
+            city: string;
+            /** Улица */
+            street: string;
+            /** Дом */
+            house: string;
+            /** Квартира */
+            apartment?: string;
+            /** Ориентир */
+            landmark?: string;
+            /** Комментарий курьеру */
+            comment?: string;
+            /** Основной */
+            is_default?: boolean;
+        };
+        AuthResponse: {
+            user: components["schemas"]["User"];
+            /** @description Только для приложения. Сайт получает cookie. */
+            access?: string;
+            /** @description Только для приложения. Сайт получает cookie. */
+            refresh?: string;
+        };
         Banner: {
             readonly id: number;
             readonly title: string;
@@ -162,6 +571,42 @@ export interface components {
             readonly name: string;
             hex: string;
         };
+        Cart: {
+            items: components["schemas"]["CartItem"][];
+            /** @description Штук в корзине, без недоступных позиций */
+            count: number;
+            /** @description Сумма без доставки, сум */
+            subtotal: number;
+        };
+        CartAddRequest: {
+            variant_id: number;
+            /** @default 1 */
+            quantity: number;
+        };
+        CartColor: {
+            slug: string;
+            name: string;
+            hex: string;
+        };
+        CartItem: {
+            id: number;
+            variant_id: number;
+            sku: string;
+            product_slug: string;
+            name: string;
+            image: string | null;
+            color: components["schemas"]["CartColor"];
+            size: string | null;
+            quantity: number;
+            /** @description Сколько можно заказать: остаток, но не больше 20 */
+            max_quantity: number;
+            price: number;
+            /** @description Цена при прошлом просмотре, если изменилась */
+            previous_price: number | null;
+            line_total: number;
+            stock_level: components["schemas"]["StockLevelEnum"];
+            notices: components["schemas"]["NoticesEnum"][];
+        };
         Category: {
             /** Адрес */
             slug: string;
@@ -172,6 +617,16 @@ export interface components {
             /** Адрес */
             slug: string;
             readonly name: string;
+        };
+        CodeSent: {
+            /** @description Сколько секунд действует код */
+            expires_in: number;
+            /** @description Через сколько секунд можно запросить снова */
+            resend_in: number;
+        };
+        CodeVerifyRequest: {
+            phone: string;
+            code: string;
         };
         Collection: {
             /** Адрес */
@@ -198,6 +653,9 @@ export interface components {
             colors: components["schemas"]["Color"][];
             price: components["schemas"]["PriceRange"];
         };
+        GoogleLoginRequest: {
+            id_token: string;
+        };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
             version: string;
@@ -219,6 +677,25 @@ export interface components {
             new_arrivals: components["schemas"]["ProductCard"][];
             collections: components["schemas"]["Collection"][];
         };
+        /**
+         * @description * `ru` - Русский
+         *     * `uz` - Oʻzbekcha
+         *     * `en` - English
+         * @enum {string}
+         */
+        LanguageEnum: "ru" | "uz" | "en";
+        LoginRequest: {
+            phone: string;
+            password: string;
+        };
+        /**
+         * @description * `price_up` - Цена выросла
+         *     * `price_down` - Цена снизилась
+         *     * `quantity_reduced` - Количество уменьшено до остатка
+         *     * `unavailable` - Нет в наличии
+         * @enum {string}
+         */
+        NoticesEnum: "price_up" | "price_down" | "quantity_reduced" | "unavailable";
         Page: {
             /** Адрес */
             slug: string;
@@ -244,6 +721,45 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ProductCard"][];
+        };
+        PasswordResetConfirmRequest: {
+            token: string;
+            password: string;
+        };
+        PatchedAddressRequest: {
+            /**
+             * Название
+             * @description Дом, работа
+             */
+            label?: string;
+            /** Город или район */
+            city?: string;
+            /** Улица */
+            street?: string;
+            /** Дом */
+            house?: string;
+            /** Квартира */
+            apartment?: string;
+            /** Ориентир */
+            landmark?: string;
+            /** Комментарий курьеру */
+            comment?: string;
+            /** Основной */
+            is_default?: boolean;
+        };
+        PatchedCartQuantityRequest: {
+            quantity?: number;
+        };
+        PatchedProfileUpdateRequest: {
+            /** Имя */
+            first_name?: string;
+            /** Фамилия */
+            last_name?: string;
+            email?: string;
+            language?: components["schemas"]["LanguageEnum"];
+        };
+        PhoneRequestRequest: {
+            phone: string;
         };
         PriceRange: {
             min: number | null;
@@ -305,6 +821,20 @@ export interface components {
             readonly size_chart: components["schemas"]["SizeChart"] | null;
             readonly related: components["schemas"]["ProductCard"][];
         };
+        Providers: {
+            google_client_id: string | null;
+            /** @description Имя бота для Telegram Login */
+            telegram_bot: string | null;
+        };
+        RefreshRequest: {
+            /** @description Для приложения. Сайт передаёт cookie. */
+            refresh?: string;
+        };
+        RegisterConfirmRequest: {
+            token: string;
+            password: string;
+            first_name?: string;
+        };
         /**
          * @description * `all` - Всесезонная
          *     * `ss` - Весна — лето
@@ -327,6 +857,10 @@ export interface components {
             size: string;
             values: (string | null)[];
         };
+        StepToken: {
+            /** @description Подтверждение кода на 15 минут */
+            token: string;
+        };
         /**
          * @description * `in_stock` - Есть
          *     * `low` - Осталось мало
@@ -344,6 +878,15 @@ export interface components {
             price: number;
             image: string | null;
         };
+        TelegramLoginRequest: {
+            id: number;
+            first_name?: string;
+            last_name?: string;
+            username?: string;
+            photo_url?: string;
+            auth_date: number;
+            hash: string;
+        };
         /**
          * @description * `tops` - Верх
          *     * `bottoms` - Низ
@@ -351,6 +894,21 @@ export interface components {
          * @enum {string}
          */
         TryonCategoryEnum: "tops" | "bottoms" | "one-pieces";
+        User: {
+            readonly id: number;
+            /** Телефон */
+            readonly phone: string | null;
+            readonly phone_verified: boolean;
+            /** Имя */
+            first_name?: string;
+            /** Фамилия */
+            last_name?: string;
+            email?: string;
+            /** Язык */
+            language?: components["schemas"]["LanguageEnum"];
+            readonly providers: string[];
+            readonly has_password: boolean;
+        };
         Variant: {
             readonly id: number;
             /** Артикул */
@@ -361,6 +919,10 @@ export interface components {
             old_price: number | null;
             readonly stock_level: components["schemas"]["StockLevelEnum"];
         };
+        WishlistAddRequest: {
+            /** @description Адрес товара */
+            product: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -370,6 +932,390 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLoginRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GoogleLoginRequest"];
+                "multipart/form-data": components["schemas"]["GoogleLoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    auth_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LoginRequest"];
+                "multipart/form-data": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    auth_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefreshRequest"];
+                "multipart/form-data": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_password_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetConfirmRequest"];
+                "multipart/form-data": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    auth_password_request_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PhoneRequestRequest"];
+                "multipart/form-data": components["schemas"]["PhoneRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
+    auth_password_verify_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeVerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeVerifyRequest"];
+                "multipart/form-data": components["schemas"]["CodeVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StepToken"];
+                };
+            };
+        };
+    };
+    auth_providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Providers"];
+                };
+            };
+        };
+    };
+    auth_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefreshRequest"];
+                "multipart/form-data": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    auth_register_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterConfirmRequest"];
+                "multipart/form-data": components["schemas"]["RegisterConfirmRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    auth_register_request_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PhoneRequestRequest"];
+                "multipart/form-data": components["schemas"]["PhoneRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
+    auth_register_verify_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeVerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeVerifyRequest"];
+                "multipart/form-data": components["schemas"]["CodeVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StepToken"];
+                };
+            };
+        };
+    };
+    auth_telegram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramLoginRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelegramLoginRequest"];
+                "multipart/form-data": components["schemas"]["TelegramLoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    cart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
+    cart_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartAddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CartAddRequest"];
+                "multipart/form-data": components["schemas"]["CartAddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
+    cart_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cart_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCartQuantityRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCartQuantityRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCartQuantityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+        };
+    };
     catalog_categories: {
         parameters: {
             query?: never;
@@ -583,6 +1529,325 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Health"];
                 };
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProfileUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProfileUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProfileUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    me_addresses_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"][];
+                };
+            };
+        };
+    };
+    me_addresses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddressRequest"];
+                "multipart/form-data": components["schemas"]["AddressRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+        };
+    };
+    me_addresses_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this адрес. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+        };
+    };
+    me_addresses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this адрес. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddressRequest"];
+                "multipart/form-data": components["schemas"]["AddressRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+        };
+    };
+    me_addresses_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this адрес. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_addresses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this адрес. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAddressRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAddressRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+        };
+    };
+    me_phone_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeVerifyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeVerifyRequest"];
+                "multipart/form-data": components["schemas"]["CodeVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    me_phone_request_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PhoneRequestRequest"];
+                "multipart/form-data": components["schemas"]["PhoneRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
+    wishlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCard"][];
+                };
+            };
+        };
+    };
+    wishlist_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishlistAddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WishlistAddRequest"];
+                "multipart/form-data": components["schemas"]["WishlistAddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCard"][];
+                };
+            };
+        };
+    };
+    wishlist_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

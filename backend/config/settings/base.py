@@ -4,6 +4,7 @@
 Пример — backend/.env.example.
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -28,12 +29,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "django.contrib.postgres",
     "apps.core",
     "apps.users",
     "apps.catalog",
     "apps.content",
+    "apps.cart",
+    "apps.wishlist",
 ]
 
 MIDDLEWARE = [
@@ -132,8 +136,10 @@ WEB_REVALIDATE_SECRET = env("WEB_REVALIDATE_SECRET", default="")
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Приложение передаёт токен в заголовке Authorization, сайт — в httpOnly-cookie.
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "apps.users.authentication.HeaderJWTAuthentication",
+        "apps.users.authentication.CookieJWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
@@ -143,6 +149,28 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 24,
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
 }
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+# Cookie сессии сайта. В проде — только по HTTPS.
+AUTH_COOKIE_SECURE = env.bool("AUTH_COOKIE_SECURE", default=not DEBUG)
+
+# SMS: console — код пишется в лог (разработка), eskiz — настоящая отправка.
+SMS_PROVIDER = env("SMS_PROVIDER", default="console")
+ESKIZ_EMAIL = env("ESKIZ_EMAIL", default="")
+ESKIZ_PASSWORD = env("ESKIZ_PASSWORD", default="")
+ESKIZ_SENDER = env("ESKIZ_SENDER", default="4546")
+
+# Вход через сервисы. Пусто — кнопка не работает, API отвечает «не настроено».
+GOOGLE_CLIENT_IDS = env.list("GOOGLE_CLIENT_IDS", default=[])
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
+TELEGRAM_BOT_NAME = env("TELEGRAM_BOT_NAME", default="")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Rise API",
