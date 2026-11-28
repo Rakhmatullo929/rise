@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Rise — Buxorodagi erkaklar kiyimi va poyabzali",
+    "description": "Minimalistik erkaklar garderobi. Toza siluetlar, premium matolar, halol narxlar. Butun Oʻzbekiston boʻylab yetkazib berish."
+  },
+  "topBar": {
+    "delivery": "Butun Oʻzbekiston boʻylab yetkazib berish",
+    "hours": "Buxoro · har kuni 10:00–22:00"
+  },
+  "home": {
+    "eyebrow": "Yangi kolleksiya",
+    "title": "Ortiqchasiz garderob",
+    "lead": "Toza siluetlar, premium matolar, halol narxlar.",
+    "soon": "Internet-doʻkon tez orada ochiladi. Hozircha sizni Moʻminov koʻchasi, 20/1 dagi doʻkonimizda kutamiz.",
+    "status": "Xizmat holati"
+  },
+  "status": {
+    "title": "Xizmat holati",
+    "checking": "Tekshirilmoqda…",
+    "ok": "Hammasi ishlayapti",
+    "degraded": "Nosozlik bor",
+    "unreachable": "API mavjud emas",
+    "version": "API versiyasi",
+    "database": "Maʼlumotlar bazasi",
+    "cache": "Kesh",
+    "serviceOk": "ishlayapti",
+    "serviceError": "mavjud emas"
+  }
+}

@@ -1,0 +1,98 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Rise API",
+        "version": "1.0.0",
+        "description": "Единый REST API сайта и мобильного приложения Rise."
+    },
+    "paths": {
+        "/api/v1/health": {
+            "get": {
+                "operationId": "health",
+                "description": "Состояние сервиса для мониторинга и проверки выкладки.",
+                "tags": [
+                    "service"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Health": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/HealthStatusEnum"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "services": {
+                        "$ref": "#/components/schemas/HealthServices"
+                    }
+                },
+                "required": [
+                    "services",
+                    "status",
+                    "version"
+                ]
+            },
+            "HealthServices": {
+                "type": "object",
+                "properties": {
+                    "database": {
+                        "$ref": "#/components/schemas/ServiceStatusEnum"
+                    },
+                    "cache": {
+                        "$ref": "#/components/schemas/ServiceStatusEnum"
+                    }
+                },
+                "required": [
+                    "cache",
+                    "database"
+                ]
+            },
+            "HealthStatusEnum": {
+                "enum": [
+                    "ok",
+                    "degraded"
+                ],
+                "type": "string",
+                "description": "* `ok` - Всё работает\n* `degraded` - Есть сбой"
+            },
+            "ServiceStatusEnum": {
+                "enum": [
+                    "ok",
+                    "error"
+                ],
+                "type": "string",
+                "description": "* `ok` - Работает\n* `error` - Недоступен"
+            }
+        }
+    }
+}

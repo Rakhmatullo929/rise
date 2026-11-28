@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Бэкенд
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: rise
+          POSTGRES_PASSWORD: rise
+          POSTGRES_DB: rise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rise -d rise"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.12.11"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Линтер
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Все миграции созданы
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Тесты
+        run: uv run pytest
+      - name: Схема API совпадает с кодом
+        run: |
+          uv run python manage.py spectacular --file ../packages/api-client/openapi.json \
+            --format openapi-json --validate --fail-on-warn
+          git diff --exit-code -- ../packages/api-client/openapi.json
+
+  web:
+    name: Сайт и общие пакеты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Тема из токенов актуальна
+        run: npm run check -w @rise/tokens
+      - name: Типы API совпадают со схемой
+        run: |
+          npm run api:types
+          git diff --exit-code -- packages/api-client/src/schema.ts
+      - name: Тесты общих функций
+        run: npm test -w @rise/shared
+      - name: Типы
+        run: npm run typecheck --workspaces --if-present
+      - name: Линтер
+        run: npm run lint -w @rise/web
+      - name: Сборка
+        run: npm run build -w @rise/web
+
+  mobile:
+    name: Приложение (JS)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npx jest --ci
+      - name: Бандлы iOS и Android
+        run: npm run bundle:ios && npm run bundle:android
+
+  android:
+    name: Сборка Android
+    needs: mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+        working-directory: mobile
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: mobile/android
+
+  ios:
+    name: Сборка iOS
+    needs: mobile
+    # macOS-раннеры дороже: собираем iOS только в main и вручную.
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+        working-directory: mobile
+      - run: pod install
+        working-directory: mobile/ios
+      - run: >-
+          xcodebuild -workspace Rise.xcworkspace -scheme Rise -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build
+        working-directory: mobile/ios
+
+  deploy-staging:
+    name: Выкладка на стейдж
+    needs: [backend, web, mobile]
+    # Включается переменной репозитория STAGING_HOST, когда сервер готов.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STAGING_HOST != ''
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Выкладка по SSH
+        env:
+          HOST: ${{ vars.STAGING_HOST }}
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          SHA: ${{ github.sha }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          # shellcheck disable=SC2029 # SHA подставляется на раннере намеренно
+          ssh "deploy@$HOST" "cd /srv/rise && git fetch --quiet origin && git checkout --quiet $SHA && ./infra/deploy.sh"

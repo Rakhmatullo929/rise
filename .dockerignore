@@ -1,0 +1,12 @@
+**/node_modules
+**/.venv
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+.git
+mobile
+docs
+backend/.env
+backend/staticfiles
+infra/.env

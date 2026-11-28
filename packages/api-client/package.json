@@ -1,0 +1,23 @@
+{
+  "name": "@rise/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Типизированный клиент Rise API. Типы генерируются из openapi.json бэкенда: `npm run api` в корне.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "@types/node": "^24"
+  }
+}

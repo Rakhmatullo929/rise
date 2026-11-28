@@ -1,0 +1,21 @@
+/* Сгенерировано packages/tokens/scripts/build-css.ts из src/index.ts — не редактировать вручную. */
+@theme {
+  --color-*: initial;
+  --color-white: #FFFFFF;
+  --color-ink: #121110;
+  --color-ink-surface: #1C1A18;
+  --color-sand: #EFE9DF;
+  --color-sand-light: #F7F4EF;
+  --color-beige: #DDD0BC;
+  --color-kraft: #C4A882;
+  --color-kraft-dark: #7A6142;
+  --color-graphite: #5C5750;
+  --color-muted: #7A746B;
+  --color-line: #E6E1D9;
+  --color-line-strong: #D9D2C7;
+  --color-brick: #B23A1E;
+  --color-on-ink-muted: #B8B2A8;
+  --font-sans: var(--font-onest), "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 2px;
+  --radius-pill: 999px;
+}

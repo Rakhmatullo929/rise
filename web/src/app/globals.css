@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@rise/tokens/theme.css";
+
+body {
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

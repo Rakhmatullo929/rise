@@ -1,0 +1,24 @@
+# Зависимости и сборки
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.next/
+staticfiles/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+infra/.env
+
+# Система и редакторы
+.DS_Store
+.idea/
+.vscode/
+
+# Результаты бейк-оффа содержат фото людей
+tools/tryon-bakeoff/out/

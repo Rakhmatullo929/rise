@@ -1,0 +1,33 @@
+# Входная точка сервера: HTTPS, затем маршрутизация.
+#   /api, /admin, /static → Django;  /img → imgproxy;  всё остальное → Next.js
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	@django path /api/* /admin/* /static/*
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	handle_path /img/* {
+		reverse_proxy imgproxy:8080
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

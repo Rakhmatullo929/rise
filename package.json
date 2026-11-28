@@ -1,0 +1,28 @@
+{
+  "name": "rise",
+  "private": true,
+  "description": "Rise — интернет-магазин мужской одежды: сайт, приложение, API",
+  "workspaces": [
+    "web",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm install && npm install --prefix mobile && uv sync --directory backend && git config core.hooksPath .githooks",
+    "dev:services": "docker compose up -d db redis",
+    "dev:backend": "uv run --directory backend python manage.py runserver",
+    "dev:web": "npm run dev -w @rise/web",
+    "api": "npm run api:schema && npm run api:types",
+    "api:schema": "uv run --directory backend python manage.py spectacular --file ../packages/api-client/openapi.json --format openapi-json --validate --fail-on-warn",
+    "api:types": "npm run generate -w @rise/api-client",
+    "tokens": "npm run build -w @rise/tokens",
+    "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck --prefix mobile",
+    "lint": "npm run lint --workspaces --if-present && npm run lint --prefix mobile",
+    "test": "npm test --workspaces --if-present && npm test --prefix mobile -- --watchAll=false"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

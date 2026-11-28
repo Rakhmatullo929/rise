@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Rise — men's wear and shoes in Bukhara",
+    "description": "A minimalist men's wardrobe. Clean silhouettes, premium fabrics, honest prices. Delivery across Uzbekistan."
+  },
+  "topBar": {
+    "delivery": "Delivery across Uzbekistan",
+    "hours": "Bukhara · daily 10:00–22:00"
+  },
+  "home": {
+    "eyebrow": "New collection",
+    "title": "A wardrobe without excess",
+    "lead": "Clean silhouettes, premium fabrics, honest prices.",
+    "soon": "The online store opens soon. Until then, visit us at 20/1 Muminov St.",
+    "status": "Service status"
+  },
+  "status": {
+    "title": "Service status",
+    "checking": "Checking…",
+    "ok": "All systems working",
+    "degraded": "Partial outage",
+    "unreachable": "API unreachable",
+    "version": "API version",
+    "database": "Database",
+    "cache": "Cache",
+    "serviceOk": "working",
+    "serviceError": "unavailable"
+  }
+}
