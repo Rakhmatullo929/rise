@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { LOCALES, type Locale } from "@rise/shared";
+import type { Locale } from "@rise/shared";
 
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { ProductView } from "@/components/product/product-view";
 import { getProduct } from "@/lib/data";
 import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionaries";
+import { alternates, openGraph } from "@/lib/seo";
 import { catalogHref, productHref } from "@/lib/urls";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/product/[slug]">): Promise<Metadata> {
@@ -22,11 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/product/[s
   return {
     title: `${product.name} — Rise`,
     description,
-    alternates: {
-      canonical: productHref(locale, slug),
-      languages: Object.fromEntries(LOCALES.map((item) => [item, productHref(item, slug)])),
-    },
-    openGraph: { title: product.name, description, images: product.image ? [product.image] : [] },
+    alternates: alternates(locale, (item) => productHref(item, slug)),
+    openGraph: openGraph(locale, product.name, description, product.image ? [product.image] : []),
   };
 }
 

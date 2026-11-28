@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description События с сайта и из приложения. Покупка и примерка пишутся сервером — их отсюда не принимаем. */
+        post: operations["analytics_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/google": {
         parameters: {
             query?: never;
@@ -308,6 +325,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["catalog_product"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Всё, что видно поисковикам: опубликованные товары, категории и страницы с датой изменения. */
+        get: operations["catalog_sitemap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -920,6 +954,15 @@ export interface components {
          * @enum {string}
          */
         ErrorEnum: "not_found" | "expired" | "min_subtotal" | "used_up" | "already_used";
+        EventRequest: {
+            name: components["schemas"]["NameEnum"];
+            session_id?: string;
+            /** @default web */
+            platform: components["schemas"]["PlatformEnum"];
+            product_slug?: string;
+            /** @default 0 */
+            value: number;
+        };
         Facets: {
             count: number;
             sizes: string[];
@@ -1019,6 +1062,13 @@ export interface components {
             phone: string;
             password: string;
         };
+        /**
+         * @description * `product_view` - Просмотр товара
+         *     * `add_to_cart` - Добавление в корзину
+         *     * `begin_checkout` - Начало оформления
+         * @enum {string}
+         */
+        NameEnum: "product_view" | "add_to_cart" | "begin_checkout";
         /**
          * @description * `price_up` - Цена выросла
          *     * `price_down` - Цена снизилась
@@ -1280,6 +1330,13 @@ export interface components {
             /** @description Согласие на обработку фото внешним сервисом */
             consent: boolean;
         };
+        /**
+         * @description * `web` - web
+         *     * `ios` - ios
+         *     * `android` - android
+         * @enum {string}
+         */
+        PlatformEnum: "web" | "ios" | "android";
         PriceRange: {
             min: number | null;
             max: number | null;
@@ -1429,6 +1486,16 @@ export interface components {
          * @enum {string}
          */
         ServiceStatusEnum: "ok" | "error";
+        Sitemap: {
+            products: components["schemas"]["SitemapEntry"][];
+            categories: components["schemas"]["SitemapEntry"][];
+            pages: components["schemas"]["SitemapEntry"][];
+        };
+        SitemapEntry: {
+            slug: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
         SizeChart: {
             columns: string[];
             rows: components["schemas"]["SizeChartRow"][];
@@ -1519,6 +1586,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analytics_event: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventRequest"];
+                "multipart/form-data": components["schemas"]["EventRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_google: {
         parameters: {
             query?: never;
@@ -2027,6 +2118,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+        };
+    };
+    catalog_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sitemap"];
                 };
             };
         };

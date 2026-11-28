@@ -85,3 +85,10 @@ export async function getPage(locale: Locale, slug: string): Promise<Schemas["Pa
   }
   return unwrap(result, "page");
 }
+
+export async function getSitemap(): Promise<Schemas["Sitemap"]> {
+  "use cache";
+  cacheTag("catalog", "pages", "categories");
+  cacheLife({ stale: 3600, revalidate: 3600, expire: 86400 });
+  return unwrap(await serverApi("ru").GET("/api/v1/catalog/sitemap"), "sitemap");
+}

@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { CatalogSkeleton, CatalogView, findCategory } from "@/components/catalog/catalog-view";
 import { getCategories } from "@/lib/data";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { alternates, openGraph } from "@/lib/seo";
+import { catalogHref } from "@/lib/urls";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/catalog/[category]">): Promise<Metadata> {
   const [{ category }, locale, dict] = await Promise.all([params, getLocale(), getDictionary()]);
@@ -12,7 +14,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/catalog/[c
   if (!found) {
     notFound();
   }
-  return { title: `${found.current.name ?? dict.catalog.title} — Rise` };
+  const title = `${found.current.name ?? dict.catalog.title} — Rise`;
+  return {
+    title,
+    alternates: alternates(locale, (item) => catalogHref(item, category)),
+    openGraph: openGraph(locale, title, dict.meta.description),
+  };
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps<"/[lang]/catalog/[category]">) {

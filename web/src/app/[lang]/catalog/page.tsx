@@ -3,10 +3,17 @@ import { Suspense } from "react";
 
 import { CatalogSkeleton, CatalogView } from "@/components/catalog/catalog-view";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { alternates, openGraph } from "@/lib/seo";
+import { catalogHref } from "@/lib/urls";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const dict = await getDictionary();
-  return { title: `${dict.catalog.title} — Rise` };
+  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
+  const title = `${dict.catalog.title} — Rise`;
+  return {
+    title,
+    alternates: alternates(locale, (item) => catalogHref(item)),
+    openGraph: openGraph(locale, title, dict.meta.description),
+  };
 }
 
 export default async function CatalogPage({ searchParams }: PageProps<"/[lang]/catalog">) {

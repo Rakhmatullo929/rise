@@ -6,6 +6,8 @@ import type { Locale } from "@rise/shared";
 
 import { getPage } from "@/lib/data";
 import { getLocale } from "@/lib/dictionaries";
+import { alternates, openGraph } from "@/lib/seo";
+import { pageHref } from "@/lib/urls";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/pages/[slug]">): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getLocale()]);
@@ -13,7 +15,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/pages/[slu
   if (!page) {
     notFound();
   }
-  return { title: `${page.title} — Rise` };
+  const title = `${page.title} — Rise`;
+  return {
+    title,
+    alternates: alternates(locale, (item) => pageHref(item, slug)),
+    openGraph: openGraph(locale, title, page.body.slice(0, 160)),
+  };
 }
 
 /** Текст из админки: пустая строка — новый абзац, «## » — подзаголовок. */

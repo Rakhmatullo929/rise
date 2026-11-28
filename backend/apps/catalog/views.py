@@ -246,3 +246,31 @@ class SuggestView(PublicAPIView, APIView):
             "categories": categories,
         }
         return Response(SuggestSerializer(data).data)
+
+
+class SitemapEntrySerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    updated_at = serializers.DateTimeField()
+
+
+class SitemapSerializer(serializers.Serializer):
+    products = SitemapEntrySerializer(many=True)
+    categories = SitemapEntrySerializer(many=True)
+    pages = SitemapEntrySerializer(many=True)
+
+
+@extend_schema_view(get=extend_schema(operation_id="catalog_sitemap", responses=SitemapSerializer, tags=["catalog"]))
+class SitemapView(PublicAPIView, APIView):
+    """Всё, что видно поисковикам: опубликованные товары, категории и страницы с датой изменения."""
+
+    def get(self, request):
+        from apps.content.models import Page
+
+        fields = ("slug", "updated_at")
+        return Response(
+            {
+                "products": list(Product.objects.published().values(*fields)),
+                "categories": list(Category.objects.filter(is_published=True).values(*fields)),
+                "pages": list(Page.objects.filter(is_published=True).values(*fields)),
+            }
+        )

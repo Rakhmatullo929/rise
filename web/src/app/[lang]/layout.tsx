@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SessionProvider } from "@/components/session/session-provider";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { alternates, openGraph, SITE_URL } from "@/lib/seo";
 
 import "../globals.css";
 
@@ -21,8 +22,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const dict = await getDictionary();
-  return { title: dict.meta.title, description: dict.meta.description };
+  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
+  return {
+    metadataBase: SITE_URL,
+    title: dict.meta.title,
+    description: dict.meta.description,
+    alternates: alternates(locale, (item) => `/${item}`),
+    openGraph: openGraph(locale, dict.meta.title, dict.meta.description),
+  };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {

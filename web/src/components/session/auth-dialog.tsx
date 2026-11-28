@@ -16,14 +16,15 @@ const input =
 const primary = "h-13 w-full rounded-sm bg-ink font-semibold text-white disabled:opacity-60";
 
 function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
+  // Подсказка с кнопкой стоит рядом с подписью, но вне <label>: иначе она попадает в имя поля.
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="flex justify-between text-[13px] text-graphite">
-        {label}
-        {hint}
-      </span>
-      {children}
-    </label>
+    <div className="relative flex flex-col gap-1.5">
+      {hint && <span className="absolute top-0 right-0 text-[13px]">{hint}</span>}
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[13px] text-graphite">{label}</span>
+        {children}
+      </label>
+    </div>
   );
 }
 

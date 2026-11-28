@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Schemas } from "@rise/api-client";
 import type { Locale } from "@rise/shared";
@@ -9,6 +9,7 @@ import type { Locale } from "@rise/shared";
 import { Price } from "@/components/price";
 import { Badge } from "@/components/product-card";
 import { useSession } from "@/components/session/session-provider";
+import { track } from "@/lib/analytics";
 import { apiErrorMessage } from "@/lib/browser-api";
 
 type Product = Schemas["ProductDetail"];
@@ -53,6 +54,10 @@ export function ProductView({
   const session = useSession();
   const inWishlist = session.wishlist.has(product.slug);
 
+  useEffect(() => {
+    track("product_view", { product_slug: product.slug });
+  }, [product.slug]);
+
   const addToCart = async () => {
     if (hasSizes && !size) {
       setNotice(labels.chooseSize);
@@ -67,6 +72,7 @@ export function ProductView({
     if (data) {
       session.setCart(data);
       setNotice(session.dict.cart.added);
+      track("add_to_cart", { product_slug: product.slug, value: selected.price });
     } else {
       setNotice(apiErrorMessage(error, session.dict.errors));
     }

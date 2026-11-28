@@ -4,7 +4,8 @@
   "description": "Rise — интернет-магазин мужской одежды: сайт, приложение, API",
   "workspaces": [
     "web",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "engines": {
     "node": ">=24"
@@ -20,7 +21,8 @@
     "tokens": "npm run build -w @rise/tokens",
     "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck --prefix mobile",
     "lint": "npm run lint --workspaces --if-present && npm run lint --prefix mobile",
-    "test": "npm test --workspaces --if-present && npm test --prefix mobile -- --watchAll=false"
+    "test": "npm test --workspaces --if-present && npm test --prefix mobile -- --watchAll=false",
+    "e2e": "npm run test:e2e -w @rise/e2e"
   },
   "devDependencies": {
     "typescript": "6.0.3"

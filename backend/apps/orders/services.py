@@ -14,6 +14,7 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.analytics.services import track_purchase
 from apps.cart.models import CartItem
 from apps.catalog.models import Variant
 from apps.core.i18n import current_lang, translate
@@ -233,6 +234,7 @@ def _create_order(user, data: dict, idempotency_key) -> Order:
     CartItem.objects.filter(cart__user=user, variant__in=[line.variant for line in quote.lines]).delete()
     if not online:
         _notify_on_commit(order, "created")
+        transaction.on_commit(lambda: track_purchase(order))
     return order
 
 
@@ -358,6 +360,7 @@ def mark_paid(order: Order, amount: int, source: str) -> Order:
     order.save(update_fields=["status", "paid_amount", "updated_at"])
     log_status(order, S.AWAITING_PAYMENT, comment=f"Оплата подтверждена: {source}")
     _notify_on_commit(order, "paid")
+    transaction.on_commit(lambda: track_purchase(order))
     return order
 
 

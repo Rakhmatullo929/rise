@@ -24,3 +24,7 @@ infra/.env
 tools/tryon-bakeoff/out/
 media/
 backend/private/
+
+# Отчёты сквозных тестов
+e2e/test-results/
+e2e/playwright-report/

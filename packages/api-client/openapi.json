@@ -6,6 +6,49 @@
         "description": "Единый REST API сайта и мобильного приложения Rise."
     },
     "paths": {
+        "/api/v1/analytics/events": {
+            "post": {
+                "operationId": "analytics_event",
+                "description": "События с сайта и из приложения. Покупка и примерка пишутся сервером — их отсюда не принимаем.",
+                "tags": [
+                    "analytics"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EventRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "202": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/auth/google": {
             "post": {
                 "operationId": "auth_google",
@@ -970,6 +1013,30 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ProductDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/sitemap": {
+            "get": {
+                "operationId": "catalog_sitemap",
+                "description": "Всё, что видно поисковикам: опубликованные товары, категории и страницы с датой изменения.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Sitemap"
                                 }
                             }
                         },
@@ -2980,6 +3047,38 @@
                 "type": "string",
                 "description": "* `not_found` - Такого промокода нет.\n* `expired` - Срок действия промокода истёк.\n* `min_subtotal` - Сумма заказа меньше минимальной для этого промокода.\n* `used_up` - Промокод больше не действует.\n* `already_used` - Вы уже использовали этот промокод."
             },
+            "EventRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/NameEnum"
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "platform": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PlatformEnum"
+                            }
+                        ],
+                        "default": "web"
+                    },
+                    "product_slug": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "value": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
             "Facets": {
                 "type": "object",
                 "properties": {
@@ -3294,6 +3393,15 @@
                     "password",
                     "phone"
                 ]
+            },
+            "NameEnum": {
+                "enum": [
+                    "product_view",
+                    "add_to_cart",
+                    "begin_checkout"
+                ],
+                "type": "string",
+                "description": "* `product_view` - Просмотр товара\n* `add_to_cart` - Добавление в корзину\n* `begin_checkout` - Начало оформления"
             },
             "NoticesEnum": {
                 "enum": [
@@ -4050,6 +4158,15 @@
                     "image"
                 ]
             },
+            "PlatformEnum": {
+                "enum": [
+                    "web",
+                    "ios",
+                    "android"
+                ],
+                "type": "string",
+                "description": "* `web` - web\n* `ios` - ios\n* `android` - android"
+            },
             "PriceRange": {
                 "type": "object",
                 "properties": {
@@ -4596,6 +4713,50 @@
                 ],
                 "type": "string",
                 "description": "* `ok` - Работает\n* `error` - Недоступен"
+            },
+            "Sitemap": {
+                "type": "object",
+                "properties": {
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SitemapEntry"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SitemapEntry"
+                        }
+                    },
+                    "pages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SitemapEntry"
+                        }
+                    }
+                },
+                "required": [
+                    "categories",
+                    "pages",
+                    "products"
+                ]
+            },
+            "SitemapEntry": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "slug",
+                    "updated_at"
+                ]
             },
             "SizeChart": {
                 "type": "object",

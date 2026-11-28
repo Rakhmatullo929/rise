@@ -205,7 +205,25 @@ cd backend && uv run pytest && uv run ruff check .
 npm run typecheck && npm run lint && npm test
 ```
 
-Те же проверки, сборка сайта, бандлы и нативные сборки приложения запускаются в GitHub Actions — `.github/workflows/ci.yml`.
+**Сквозные тесты** (Playwright) идут против запущенного стека: покупка с тестовой оплатой, примерка на заглушке и проверка доступности (axe) ключевых страниц.
+
+```bash
+docker compose exec backend python manage.py seed_demo
+```
+
+```bash
+docker compose exec backend python manage.py create_test_buyer
+```
+
+```bash
+cd e2e && npx playwright install chromium && npx playwright test --project=desktop --project=mobile
+```
+
+Проекты `iphone`, `safari` и `firefox` прогоняют покупку и примерку в движках Safari и Firefox (`npx playwright install webkit firefox`).
+
+Те же проверки, сборка сайта, сквозные тесты, бандлы и нативные сборки приложения запускаются в GitHub Actions — `.github/workflows/ci.yml`.
+
+**Аналитика** — своя, без внешних счётчиков: «Аналитика → События» в админке, кнопка «Воронка продаж». Покупку и примерку записывает сервер; просмотр товара, добавление в корзину и начало оформления присылает сайт.
 
 ## Выкладка на сервер
 

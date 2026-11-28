@@ -9,6 +9,7 @@ import type { Schemas } from "@rise/api-client";
 import { formatPrice } from "@rise/shared";
 
 import { useSession } from "@/components/session/session-provider";
+import { track } from "@/lib/analytics";
 import { apiErrorMessage } from "@/lib/browser-api";
 
 type Quote = Schemas["Quote"];
@@ -97,7 +98,7 @@ export function CheckoutView() {
     setName([user.first_name, user.last_name].filter(Boolean).join(" "));
     setPhone(user.phone ?? "");
     /* eslint-enable react-hooks/set-state-in-effect */
-    void loadQuote();
+    void loadQuote().then((data) => data && track("begin_checkout", { value: data.total }));
     void api.GET("/api/v1/me/addresses").then(({ data }) => {
       const list = data ?? [];
       setAddresses(list);

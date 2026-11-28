@@ -9,6 +9,7 @@ import type { Schemas } from "@rise/api-client";
 import { formatPrice } from "@rise/shared";
 
 import { useSession } from "@/components/session/session-provider";
+import { track } from "@/lib/analytics";
 import { apiErrorMessage } from "@/lib/browser-api";
 import { catalogHref, productHref } from "@/lib/urls";
 
@@ -158,6 +159,10 @@ export function TryOnView() {
   const tryVariant = sizedVariant ?? variants.find((v) => v.stock_level !== "out") ?? variants[0] ?? null;
 
   const onFile = async (file: File | undefined) => {
+    // Сбрасываем выбор сразу: тот же файл можно выбрать снова, например после отметки согласия.
+    if (fileInput.current) {
+      fileInput.current.value = "";
+    }
     if (!file) {
       return;
     }
@@ -177,9 +182,6 @@ export function TryOnView() {
       bodySerializer: (body) => body as unknown as FormData,
     });
     setUploading(false);
-    if (fileInput.current) {
-      fileInput.current.value = "";
-    }
     if (data) {
       setPhoto(data);
       setPhotos((list) => [data, ...list]);
@@ -244,6 +246,7 @@ export function TryOnView() {
     if (data) {
       void reloadCart();
       setNotice(dict.cart.added);
+      track("add_to_cart", { product_slug: product?.slug, value: variant.price });
     } else {
       setNotice(apiErrorMessage(apiError, dict.errors));
     }

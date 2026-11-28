@@ -18,6 +18,8 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.exceptions import APIException, ValidationError
 
+from apps.analytics.models import Event
+from apps.analytics.services import track
 from apps.catalog.models import Variant
 from apps.core.guest import read_guest_token
 
@@ -192,6 +194,7 @@ def start_job(owner: Owner, photo: TryOnPhoto, variant: Variant) -> TryOnJob:
         raise unavailable()
 
     job = TryOnJob.objects.create(**owner.fields, photo=photo, variant=variant, cache_key=key)
+    track(Event.Name.TRYON_START, owner.user, product_slug=variant.product.slug)
     logger.info("Примерка %s: %s, цвет %s", job.id, variant.product.slug, color.pk)
     from .tasks import run_tryon
 
@@ -263,6 +266,7 @@ def _finish(job: TryOnJob, provider, generated, seconds: float) -> TryOnJob:
     job.result.save(f"{job.id}.png", ContentFile(generated.image), save=False)
     job.status = J.DONE
     job.save()
+    track(Event.Name.TRYON_DONE, job.user, product_slug=job.variant.product.slug if job.variant else "")
     return job
 
 
