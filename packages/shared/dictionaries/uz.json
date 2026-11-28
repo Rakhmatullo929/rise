@@ -370,5 +370,43 @@
     "retry": "Qayta urinish",
     "unavailable": "Kiyinish xonasi vaqtincha ishlamayapti. Keyinroq kiring.",
     "loginForMore": "Kirib, davom ettirish"
+  },
+  "app": {
+    "tabs": {
+      "home": "Bosh sahifa",
+      "catalog": "Katalog",
+      "cart": "Savat",
+      "profile": "Profil",
+      "tryon": "Kiyinish xonasi"
+    },
+    "offline": "Internet yoʻq. Avval yuklangan maʼlumotlar koʻrsatilmoqda.",
+    "offlineAction": "Internet kerak — aloqa tiklanganda urinib koʻring.",
+    "updateTitle": "Ilovani yangilang",
+    "updateText": "Bu versiya endi qoʻllab-quvvatlanmaydi. Ilovalar doʻkonidan yangisini oʻrnating.",
+    "updateButton": "Yangilash",
+    "retry": "Qayta urinish",
+    "loading": "Yuklanmoqda…",
+    "settings": "Sozlamalar",
+    "language": "Til",
+    "pushOrders": "Buyurtma va kiyinish haqida bildirishnomalar",
+    "pushMarketing": "Aksiya va yangiliklar",
+    "pushNote": "Push Firebase ulanganidan keyin yoqiladi.",
+    "version": "Versiya",
+    "takePhoto": "Kamerada suratga olish",
+    "pickPhoto": "Galereyadan tanlash",
+    "cameraDenied": "Kameraga ruxsat yoʻq. Sozlamalarda ruxsat bering yoki galereyadan tanlang.",
+    "openSettings": "Sozlamalarni ochish",
+    "payInBrowser": "Toʻlov brauzerda ochiladi. Ilovaga qayting — holat oʻzi yangilanadi.",
+    "apple": "Apple bilan kirish",
+    "filters": "Filtrlar",
+    "apply": "Koʻrsatish",
+    "reset": "Tozalash",
+    "sort": "Saralash",
+    "allCategories": "Barcha kiyimlar",
+    "seeAll": "Hammasini koʻrish",
+    "addresses": "Yetkazib berish manzillari",
+    "signOut": "Chiqish",
+    "close": "Yopish",
+    "choosePhotoFirst": "Avval surat qoʻshing"
   }
 }

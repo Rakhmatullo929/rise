@@ -19,6 +19,7 @@ urlpatterns = [
     path("auth/password/confirm", views.PasswordConfirmView.as_view()),
     path("auth/google", views.GoogleLoginView.as_view()),
     path("auth/telegram", views.TelegramLoginView.as_view()),
+    path("auth/apple", views.AppleLoginView.as_view()),
     path("me", views.MeView.as_view()),
     path("me/phone/request-code", views.MePhoneRequestCodeView.as_view()),
     path("me/phone/confirm", views.MePhoneConfirmView.as_view()),

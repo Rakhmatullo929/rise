@@ -83,7 +83,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
     }
     signingConfigs {
         debug {
@@ -92,15 +92,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Ключ выкладки в Google Play: путь и пароли — из переменных окружения (см. mobile/fastlane/README.md).
+        release {
+            if (System.getenv("RISE_UPLOAD_STORE_FILE")) {
+                storeFile file(System.getenv("RISE_UPLOAD_STORE_FILE"))
+                storePassword System.getenv("RISE_UPLOAD_STORE_PASSWORD")
+                keyAlias System.getenv("RISE_UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("RISE_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Без ключа выкладки (локальная проверка) релиз подписывается отладочным ключом.
+            signingConfig System.getenv("RISE_UPLOAD_STORE_FILE") ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }

@@ -120,6 +120,12 @@ class GoogleLoginSerializer(serializers.Serializer):
     id_token = serializers.CharField()
 
 
+class AppleLoginSerializer(serializers.Serializer):
+    identity_token = serializers.CharField()
+    first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
+
+
 class TelegramLoginSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     first_name = serializers.CharField(required=False, allow_blank=True)
@@ -133,6 +139,7 @@ class TelegramLoginSerializer(serializers.Serializer):
 class ProvidersSerializer(serializers.Serializer):
     google_client_id = serializers.CharField(allow_null=True)
     telegram_bot = serializers.CharField(allow_null=True, help_text="Имя бота для Telegram Login")
+    apple = serializers.BooleanField(help_text="Вход с Apple настроен (только в приложении для iOS)")
 
 
 class AddressSerializer(serializers.ModelSerializer):

@@ -104,6 +104,7 @@ class SocialAccount(models.Model):
     class Provider(models.TextChoices):
         GOOGLE = "google", "Google"
         TELEGRAM = "telegram", "Telegram"
+        APPLE = "apple", "Apple"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="social_accounts")
     provider = models.CharField("сервис", max_length=20, choices=Provider.choices)

@@ -8,6 +8,7 @@ COPY web/package.json web/
 COPY packages/api-client/package.json packages/api-client/
 COPY packages/shared/package.json packages/shared/
 COPY packages/tokens/package.json packages/tokens/
+COPY e2e/package.json e2e/
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 ENV NEXT_TELEMETRY_DISABLED=1
 

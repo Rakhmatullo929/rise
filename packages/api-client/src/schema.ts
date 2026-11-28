@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Настройки с сервера: минимальная версия для принудительного обновления и включённые функции. */
+        get: operations["app_config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Работает и для гостя, и для вошедшего: нужен, чтобы привязать сервис к текущему аккаунту. */
+        post: operations["auth_apple"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/google": {
         parameters: {
             query?: never;
@@ -483,6 +517,24 @@ export interface paths {
         patch: operations["me_addresses_partial_update"];
         trace?: never;
     };
+    "/api/v1/me/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Токен push этого устройства. Один токен — один покупатель: при входе другим аккаунтом токен переходит. */
+        post: operations["me_device_register"];
+        /** @description При выходе из аккаунта приложение убирает свой токен. */
+        delete: operations["me_device_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/phone/confirm": {
         parameters: {
             query?: never;
@@ -826,6 +878,19 @@ export interface components {
             /** Основной */
             is_default?: boolean;
         };
+        AppConfig: {
+            min_version: components["schemas"]["Versions"];
+            store_url: components["schemas"]["StoreUrls"];
+            features: components["schemas"]["Features"];
+            google_ios_client_id: string | null;
+            banner: string;
+            support_phone: string;
+        };
+        AppleLoginRequest: {
+            identity_token: string;
+            first_name?: string;
+            last_name?: string;
+        };
         AuthResponse: {
             user: components["schemas"]["User"];
             /** @description Только для приложения. Сайт получает cookie. */
@@ -946,6 +1011,19 @@ export interface components {
             zones: components["schemas"]["Zone"][];
         };
         /**
+         * @description * `ios` - iOS
+         *     * `android` - Android
+         * @enum {string}
+         */
+        DevicePlatformEnum: "ios" | "android";
+        DeviceRequest: {
+            token: string;
+            platform: components["schemas"]["DevicePlatformEnum"];
+            /** @default false */
+            marketing: boolean;
+            app_version?: string;
+        };
+        /**
          * @description * `not_found` - Такого промокода нет.
          *     * `expired` - Срок действия промокода истёк.
          *     * `min_subtotal` - Сумма заказа меньше минимальной для этого промокода.
@@ -954,11 +1032,18 @@ export interface components {
          * @enum {string}
          */
         ErrorEnum: "not_found" | "expired" | "min_subtotal" | "used_up" | "already_used";
+        /**
+         * @description * `web` - web
+         *     * `ios` - ios
+         *     * `android` - android
+         * @enum {string}
+         */
+        EventPlatformEnum: "web" | "ios" | "android";
         EventRequest: {
             name: components["schemas"]["NameEnum"];
             session_id?: string;
             /** @default web */
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["EventPlatformEnum"];
             product_slug?: string;
             /** @default 0 */
             value: number;
@@ -968,6 +1053,12 @@ export interface components {
             sizes: string[];
             colors: components["schemas"]["Color"][];
             price: components["schemas"]["PriceRange"];
+        };
+        Features: {
+            tryon: boolean;
+            apple_login: boolean;
+            google_login: boolean;
+            push: boolean;
         };
         /**
          * @description * `full` - В полный рост
@@ -1330,13 +1421,6 @@ export interface components {
             /** @description Согласие на обработку фото внешним сервисом */
             consent: boolean;
         };
-        /**
-         * @description * `web` - web
-         *     * `ios` - ios
-         *     * `android` - android
-         * @enum {string}
-         */
-        PlatformEnum: "web" | "ios" | "android";
         PriceRange: {
             min: number | null;
             max: number | null;
@@ -1407,6 +1491,8 @@ export interface components {
             google_client_id: string | null;
             /** @description Имя бота для Telegram Login */
             telegram_bot: string | null;
+            /** @description Вход с Apple настроен (только в приложении для iOS) */
+            apple: boolean;
         };
         Quota: {
             limit: number;
@@ -1516,6 +1602,10 @@ export interface components {
          * @enum {string}
          */
         StockLevelEnum: "in_stock" | "low" | "out";
+        StoreUrls: {
+            ios: string;
+            android: string;
+        };
         Suggest: {
             products: components["schemas"]["SuggestProduct"][];
             categories: components["schemas"]["CategoryLink"][];
@@ -1567,6 +1657,10 @@ export interface components {
             old_price: number | null;
             readonly stock_level: components["schemas"]["StockLevelEnum"];
         };
+        Versions: {
+            ios: string;
+            android: string;
+        };
         WishlistAddRequest: {
             /** @description Адрес товара */
             product: string;
@@ -1607,6 +1701,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    app_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppConfig"];
+                };
+            };
+        };
+    };
+    auth_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppleLoginRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AppleLoginRequest"];
+                "multipart/form-data": components["schemas"]["AppleLoginRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
             };
         };
     };
@@ -2456,6 +2594,48 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Address"];
                 };
+            };
+        };
+    };
+    me_device_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_device_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

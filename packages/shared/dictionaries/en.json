@@ -370,5 +370,43 @@
     "retry": "Try again",
     "unavailable": "The fitting room is temporarily unavailable. Please come back later.",
     "loginForMore": "Sign in to keep trying on"
+  },
+  "app": {
+    "tabs": {
+      "home": "Home",
+      "catalog": "Catalog",
+      "cart": "Cart",
+      "profile": "Profile",
+      "tryon": "Fitting room"
+    },
+    "offline": "No connection. Showing what was loaded before.",
+    "offlineAction": "You need a connection — try again when you are back online.",
+    "updateTitle": "Update the app",
+    "updateText": "This version is no longer supported. Install the new one from the app store.",
+    "updateButton": "Update",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "settings": "Settings",
+    "language": "Language",
+    "pushOrders": "Order and try-on notifications",
+    "pushMarketing": "Offers and new arrivals",
+    "pushNote": "Push turns on once Firebase is connected.",
+    "version": "Version",
+    "takePhoto": "Take a photo",
+    "pickPhoto": "Choose from gallery",
+    "cameraDenied": "No camera access. Allow it in Settings or choose a photo from the gallery.",
+    "openSettings": "Open Settings",
+    "payInBrowser": "Payment opens in the browser. Come back to the app — the status updates itself.",
+    "apple": "Sign in with Apple",
+    "filters": "Filters",
+    "apply": "Show",
+    "reset": "Reset",
+    "sort": "Sort",
+    "allCategories": "All items",
+    "seeAll": "See all",
+    "addresses": "Delivery addresses",
+    "signOut": "Sign out",
+    "close": "Close",
+    "choosePhotoFirst": "Add a photo first"
   }
 }

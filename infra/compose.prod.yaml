@@ -49,6 +49,9 @@ x-backend: &backend
     FASHN_MODEL: ${FASHN_MODEL:-tryon-v1.6}
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     GEMINI_MODEL: ${GEMINI_MODEL:-}
+    APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-}
+    FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+    FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
   volumes:
     - media:/app/backend/media
     # Фото покупателей и образы — отдельно от публичных /media, Caddy их не раздаёт.
@@ -92,6 +95,8 @@ services:
       API_INTERNAL_URL: http://backend:8000
       REVALIDATE_SECRET: ${REVALIDATE_SECRET}
       SITE_URL: https://${SITE_DOMAIN}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
 
   backend:
     <<: *backend

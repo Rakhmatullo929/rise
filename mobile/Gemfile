@@ -15,3 +15,6 @@ gem 'logger'
 gem 'benchmark'
 gem 'mutex_m'
 gem 'nkf'
+
+# Сборка и выкладка в TestFlight и Google Play: bundle exec fastlane ios beta / android beta
+gem 'fastlane', '>= 2.228'

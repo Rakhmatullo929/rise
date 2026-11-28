@@ -12,3 +12,7 @@ const DEV_API_URL = Platform.select({
 export const API_URL = __DEV__ ? DEV_API_URL : 'https://rise.luxury';
 
 export const STORE_PHONE = '+998509008858';
+
+/** Версия из package.json — сравнивается с минимальной версией с сервера. */
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+export const APP_VERSION: string = require('../package.json').version;

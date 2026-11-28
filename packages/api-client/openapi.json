@@ -49,6 +49,80 @@
                 }
             }
         },
+        "/api/v1/app/config": {
+            "get": {
+                "operationId": "app_config",
+                "description": "Настройки с сервера: минимальная версия для принудительного обновления и включённые функции.",
+                "tags": [
+                    "app"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AppConfig"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/apple": {
+            "post": {
+                "operationId": "auth_apple",
+                "description": "Работает и для гостя, и для вошедшего: нужен, чтобы привязать сервис к текущему аккаунту.",
+                "tags": [
+                    "auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppleLoginRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppleLoginRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppleLoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/auth/google": {
             "post": {
                 "operationId": "auth_google",
@@ -1570,6 +1644,68 @@
                 }
             }
         },
+        "/api/v1/me/devices": {
+            "post": {
+                "operationId": "me_device_register",
+                "description": "Токен push этого устройства. Один токен — один покупатель: при входе другим аккаунтом токен переходит.",
+                "tags": [
+                    "me"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeviceRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeviceRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeviceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "me_device_remove",
+                "description": "При выходе из аккаунта приложение убирает свой токен.",
+                "tags": [
+                    "me"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
         "/api/v1/me/phone/confirm": {
             "post": {
                 "operationId": "me_phone_confirm",
@@ -2624,6 +2760,58 @@
                     "street"
                 ]
             },
+            "AppConfig": {
+                "type": "object",
+                "properties": {
+                    "min_version": {
+                        "$ref": "#/components/schemas/Versions"
+                    },
+                    "store_url": {
+                        "$ref": "#/components/schemas/StoreUrls"
+                    },
+                    "features": {
+                        "$ref": "#/components/schemas/Features"
+                    },
+                    "google_ios_client_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "banner": {
+                        "type": "string"
+                    },
+                    "support_phone": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "banner",
+                    "features",
+                    "google_ios_client_id",
+                    "min_version",
+                    "store_url",
+                    "support_phone"
+                ]
+            },
+            "AppleLoginRequest": {
+                "type": "object",
+                "properties": {
+                    "identity_token": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    }
+                },
+                "required": [
+                    "identity_token"
+                ]
+            },
             "AuthResponse": {
                 "type": "object",
                 "properties": {
@@ -3036,6 +3224,39 @@
                     "zones"
                 ]
             },
+            "DevicePlatformEnum": {
+                "enum": [
+                    "ios",
+                    "android"
+                ],
+                "type": "string",
+                "description": "* `ios` - iOS\n* `android` - Android"
+            },
+            "DeviceRequest": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "platform": {
+                        "$ref": "#/components/schemas/DevicePlatformEnum"
+                    },
+                    "marketing": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "app_version": {
+                        "type": "string",
+                        "maxLength": 20
+                    }
+                },
+                "required": [
+                    "platform",
+                    "token"
+                ]
+            },
             "ErrorEnum": {
                 "enum": [
                     "not_found",
@@ -3046,6 +3267,15 @@
                 ],
                 "type": "string",
                 "description": "* `not_found` - Такого промокода нет.\n* `expired` - Срок действия промокода истёк.\n* `min_subtotal` - Сумма заказа меньше минимальной для этого промокода.\n* `used_up` - Промокод больше не действует.\n* `already_used` - Вы уже использовали этот промокод."
+            },
+            "EventPlatformEnum": {
+                "enum": [
+                    "web",
+                    "ios",
+                    "android"
+                ],
+                "type": "string",
+                "description": "* `web` - web\n* `ios` - ios\n* `android` - android"
             },
             "EventRequest": {
                 "type": "object",
@@ -3060,7 +3290,7 @@
                     "platform": {
                         "allOf": [
                             {
-                                "$ref": "#/components/schemas/PlatformEnum"
+                                "$ref": "#/components/schemas/EventPlatformEnum"
                             }
                         ],
                         "default": "web"
@@ -3106,6 +3336,29 @@
                     "count",
                     "price",
                     "sizes"
+                ]
+            },
+            "Features": {
+                "type": "object",
+                "properties": {
+                    "tryon": {
+                        "type": "boolean"
+                    },
+                    "apple_login": {
+                        "type": "boolean"
+                    },
+                    "google_login": {
+                        "type": "boolean"
+                    },
+                    "push": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "apple_login",
+                    "google_login",
+                    "push",
+                    "tryon"
                 ]
             },
             "FramingEnum": {
@@ -4158,15 +4411,6 @@
                     "image"
                 ]
             },
-            "PlatformEnum": {
-                "enum": [
-                    "web",
-                    "ios",
-                    "android"
-                ],
-                "type": "string",
-                "description": "* `web` - web\n* `ios` - ios\n* `android` - android"
-            },
             "PriceRange": {
                 "type": "object",
                 "properties": {
@@ -4472,9 +4716,14 @@
                         "type": "string",
                         "nullable": true,
                         "description": "Имя бота для Telegram Login"
+                    },
+                    "apple": {
+                        "type": "boolean",
+                        "description": "Вход с Apple настроен (только в приложении для iOS)"
                     }
                 },
                 "required": [
+                    "apple",
                     "google_client_id",
                     "telegram_bot"
                 ]
@@ -4823,6 +5072,21 @@
                 "type": "string",
                 "description": "* `in_stock` - Есть\n* `low` - Осталось мало\n* `out` - Нет в наличии"
             },
+            "StoreUrls": {
+                "type": "object",
+                "properties": {
+                    "ios": {
+                        "type": "string"
+                    },
+                    "android": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "android",
+                    "ios"
+                ]
+            },
             "Suggest": {
                 "type": "object",
                 "properties": {
@@ -5020,6 +5284,21 @@
                     "size",
                     "sku",
                     "stock_level"
+                ]
+            },
+            "Versions": {
+                "type": "object",
+                "properties": {
+                    "ios": {
+                        "type": "string"
+                    },
+                    "android": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "android",
+                    "ios"
                 ]
             },
             "WishlistAddRequest": {

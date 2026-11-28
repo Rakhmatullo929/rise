@@ -267,6 +267,10 @@ def _finish(job: TryOnJob, provider, generated, seconds: float) -> TryOnJob:
     job.status = J.DONE
     job.save()
     track(Event.Name.TRYON_DONE, job.user, product_slug=job.variant.product.slug if job.variant else "")
+    if job.user_id:
+        from apps.devices import push
+
+        push.send(job.user, "Rise", "Образ готов — посмотрите, как сидит вещь.", {"type": "look", "id": str(job.id)})
     return job
 
 

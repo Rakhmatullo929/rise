@@ -5,6 +5,7 @@ import hmac
 import time
 from dataclasses import dataclass
 
+import jwt
 from django.conf import settings
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
@@ -39,6 +40,31 @@ def verify_google(token: str) -> SocialProfile:
         first_name=payload.get("given_name", ""),
         last_name=payload.get("family_name", ""),
         email=payload.get("email", "") if payload.get("email_verified") else "",
+    )
+
+
+APPLE_KEYS_URL = "https://appleid.apple.com/auth/keys"
+
+
+def verify_apple(token: str, first_name: str = "", last_name: str = "") -> SocialProfile:
+    """Identity token из «Войти с Apple»: подпись ключом Apple, срок, издатель и получатель — наш bundle id.
+
+    Имя Apple присылает приложению только при первом входе, поэтому оно приходит отдельно от токена.
+    """
+    if not settings.APPLE_CLIENT_IDS:
+        raise ProviderNotConfigured()
+    try:
+        payload = id_token.verify_token(
+            token, google_requests.Request(), audience=settings.APPLE_CLIENT_IDS, certs_url=APPLE_KEYS_URL
+        )
+    except (ValueError, jwt.PyJWTError) as exc:
+        raise InvalidCredentials("Apple не подтвердил вход.") from exc
+    if payload.get("iss") != "https://appleid.apple.com":
+        raise InvalidCredentials("Apple не подтвердил вход.")
+    name = " ".join(part for part in (first_name, last_name) if part)
+    email = payload.get("email", "") if str(payload.get("email_verified")).lower() == "true" else ""
+    return SocialProfile(
+        uid=payload["sub"], display_name=name or email, first_name=first_name, last_name=last_name, email=email
     )
 
 

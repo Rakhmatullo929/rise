@@ -4,6 +4,6 @@ module.exports = {
   modulePaths: ['<rootDir>/node_modules'],
   setupFiles: ['<rootDir>/jest.setup.js'],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|openapi-fetch)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|openapi-fetch|@callstack)/)',
   ],
 };

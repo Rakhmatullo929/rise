@@ -1,0 +1,39 @@
+# Выкладка приложения одной командой:
+#   npm run release:ios      → сборка и загрузка в TestFlight
+#   npm run release:android  → сборка AAB и загрузка во внутренний трек Google Play
+# Доступы — переменные окружения, их список в fastlane/README.md.
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Сборка и загрузка в TestFlight"
+  lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT"),
+      is_key_content_base64: true
+    )
+    increment_build_number(
+      xcodeproj: "ios/Rise.xcodeproj",
+      build_number: latest_testflight_build_number(api_key: api_key) + 1
+    )
+    match(type: "appstore", readonly: true, api_key: api_key) if ENV["MATCH_GIT_URL"]
+    build_app(workspace: "ios/Rise.xcworkspace", scheme: "Rise", export_method: "app-store", clean: true)
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end
+
+platform :android do
+  desc "Сборка AAB и загрузка во внутренний трек Google Play"
+  lane :beta do
+    gradle(project_dir: "android", task: "bundle", build_type: "Release")
+    upload_to_play_store(
+      track: "internal",
+      json_key_data: ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON"),
+      package_name: "luxury.rise.app",
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      release_status: "draft"
+    )
+  end
+end

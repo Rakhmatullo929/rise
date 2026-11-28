@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.tryon",
     "apps.analytics",
+    "apps.devices",
 ]
 
 MIDDLEWARE = [
@@ -182,6 +183,7 @@ ESKIZ_PASSWORD = env("ESKIZ_PASSWORD", default="")
 ESKIZ_SENDER = env("ESKIZ_SENDER", default="4546")
 
 # Вход через сервисы. Пусто — кнопка не работает, API отвечает «не настроено».
+APPLE_CLIENT_IDS = env.list("APPLE_CLIENT_IDS", default=[])
 GOOGLE_CLIENT_IDS = env.list("GOOGLE_CLIENT_IDS", default=[])
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
 TELEGRAM_BOT_NAME = env("TELEGRAM_BOT_NAME", default="")
@@ -213,6 +215,11 @@ GEMINI_MODEL = env("GEMINI_MODEL", default="")
 GEMINI_USD_PER_IMAGE = env.float("GEMINI_USD_PER_IMAGE", default=0.04)
 TRYON_RETENTION_DAYS = env.int("TRYON_RETENTION_DAYS", default=30)
 TRYON_LINK_SECONDS = 600
+
+# Push через Firebase Cloud Messaging: id проекта и JSON ключа сервисного аккаунта. Пусто — push только в лог.
+FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
+FCM_SERVICE_ACCOUNT_JSON = env("FCM_SERVICE_ACCOUNT_JSON", default="")
+STORE_PHONE = env("STORE_PHONE", default="+998509008858")
 
 # Уведомление о новых заказах в Telegram: бот и чат операторов. Пусто — не отправляем.
 TELEGRAM_ORDERS_CHAT_ID = env("TELEGRAM_ORDERS_CHAT_ID", default="")

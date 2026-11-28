@@ -57,9 +57,19 @@ def operator_text(order: Order) -> str:
     return "\n".join(lines)
 
 
+PUSH_TITLE = {"ru": "Заказ {number}", "uz": "Buyurtma {number}", "en": "Order {number}"}
+
+
 def notify(order: Order, event: str) -> None:
     if event in SMS:
-        get_sms_provider().send(order.phone, sms_text(order, event))
+        text = sms_text(order, event)
+        get_sms_provider().send(order.phone, text)
+        if order.user_id:
+            from apps.devices import push
+
+            title = PUSH_TITLE.get(order.language, PUSH_TITLE["ru"]).format(number=order.number)
+            body = text.removeprefix("Rise: ")
+            push.send(order.user, title, body, {"type": "order", "number": order.number})
     new_for_operators = (event == "created") or (event == "paid")
     if new_for_operators and settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_ORDERS_CHAT_ID:
         response = httpx.post(

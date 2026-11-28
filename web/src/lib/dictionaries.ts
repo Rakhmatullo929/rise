@@ -3,14 +3,14 @@ import { lang } from "next/root-params";
 
 import { isLocale, type Locale } from "@rise/shared";
 
-import type ru from "@/dictionaries/ru.json";
+import type ru from "@rise/shared/dictionaries/ru.json";
 
 export type Dictionary = typeof ru;
 
 const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
-  ru: () => import("@/dictionaries/ru.json").then((module) => module.default),
-  uz: () => import("@/dictionaries/uz.json").then((module) => module.default),
-  en: () => import("@/dictionaries/en.json").then((module) => module.default),
+  ru: () => import("@rise/shared/dictionaries/ru.json").then((module) => module.default),
+  uz: () => import("@rise/shared/dictionaries/uz.json").then((module) => module.default),
+  en: () => import("@rise/shared/dictionaries/en.json").then((module) => module.default),
 };
 
 /** Текущий язык из адреса: /ru, /uz или /en. */

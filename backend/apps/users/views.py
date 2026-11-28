@@ -21,6 +21,7 @@ from .exceptions import InvalidCredentials, PhoneTaken
 from .models import Address, PhoneCode, SocialAccount, User
 from .serializers import (
     AddressSerializer,
+    AppleLoginSerializer,
     AuthResponseSerializer,
     CodeSentSerializer,
     CodeVerifySerializer,
@@ -220,6 +221,20 @@ class GoogleLoginView(AuthenticatedOrGuestView):
         return services.login_response(request, user, UserSerializer)
 
 
+class AppleLoginView(AuthenticatedOrGuestView):
+    @extend_schema(operation_id="auth_apple", request=AppleLoginSerializer, responses=AuthResponseSerializer, tags=AUTH)
+    def post(self, request):
+        data = AppleLoginSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        profile = social.verify_apple(
+            data.validated_data["identity_token"],
+            data.validated_data.get("first_name", ""),
+            data.validated_data.get("last_name", ""),
+        )
+        user = services.social_login(SocialAccount.Provider.APPLE, profile, request.user)
+        return services.login_response(request, user, UserSerializer)
+
+
 class TelegramLoginView(AuthenticatedOrGuestView):
     @extend_schema(
         operation_id="auth_telegram", request=TelegramLoginSerializer, responses=AuthResponseSerializer, tags=AUTH
@@ -241,6 +256,7 @@ class ProvidersView(PublicView):
             {
                 "google_client_id": settings.GOOGLE_CLIENT_IDS[0] if settings.GOOGLE_CLIENT_IDS else None,
                 "telegram_bot": settings.TELEGRAM_BOT_NAME or None,
+                "apple": bool(settings.APPLE_CLIENT_IDS),
             }
         )
 
