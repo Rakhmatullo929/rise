@@ -4,7 +4,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DefaultTheme, NavigationContainer, type LinkingOptions } from '@react-navigation/native';
 import { useEffect } from 'react';
-import { Linking, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from './src/components/OfflineBanner';
@@ -83,7 +83,6 @@ export default function App() {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: DAY * 7 }}>
         <NavigationContainer linking={linking} theme={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.white } }}>
-          <StatusBar barStyle="dark-content" />
           <Gate />
         </NavigationContainer>
       </PersistQueryClientProvider>

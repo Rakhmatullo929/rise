@@ -95,7 +95,7 @@ function SearchScreen() {
 
 export function RootNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white } }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white }, statusBarStyle: 'dark' }}>
       <Stack.Screen name="Main" component={MainTabs} />
       <Stack.Screen name="Product" component={ProductScreen} />
       <Stack.Screen name="Category" component={CatalogScreen} />
@@ -106,8 +106,8 @@ export function RootNavigator() {
       <Stack.Screen name="Wishlist" component={WishlistScreen} />
       <Stack.Screen name="Addresses" component={AddressesScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
-      <Stack.Screen name="TryOn" component={TryOnScreen} options={{ contentStyle: { backgroundColor: colors.ink } }} />
-      <Stack.Screen name="Looks" component={LooksScreen} options={{ contentStyle: { backgroundColor: colors.ink } }} />
+      <Stack.Screen name="TryOn" component={TryOnScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light' }} />
+      <Stack.Screen name="Looks" component={LooksScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light' }} />
       <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: 'modal' }} />
     </Stack.Navigator>
   );

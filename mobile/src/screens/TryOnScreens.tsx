@@ -1,7 +1,7 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Image, Linking, PanResponder, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, FlatList, Image, Linking, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { launchCamera, launchImageLibrary, type ImagePickerResponse } from 'react-native-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -119,8 +119,6 @@ export function TryOnScreen() {
   const tryVariant = sized ?? variants.find(v => v.stock_level !== 'out') ?? variants[0];
 
   const upload = async (result: ImagePickerResponse) => {
-    // Системное окно выбора фото возвращает тёмную строку состояния — на чёрном экране нужна светлая.
-    StatusBar.setBarStyle('light-content', true);
     if (result.didCancel) {
       return;
     }
@@ -213,7 +211,6 @@ export function TryOnScreen() {
 
   return (
     <View style={styles.dark}>
-      <StatusBar barStyle="light-content" />
       <Header title={t.title} dark />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 260 }]}>
         {job?.status === 'done' && job.result_url ? (
@@ -334,7 +331,6 @@ export function LooksScreen() {
   };
   return (
     <View style={styles.dark}>
-      <StatusBar barStyle="light-content" />
       <Header title={t.looks} dark />
       <FlatList
         data={looks.data ?? []}
