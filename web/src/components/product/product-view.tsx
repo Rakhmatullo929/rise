@@ -208,6 +208,17 @@ export function ProductView({
             </svg>
           </button>
         </div>
+        {color?.tryon_available && (
+          <a
+            href={`/${locale}/tryon?product=${encodeURIComponent(product.slug)}&color=${encodeURIComponent(color.slug)}`}
+            className="mt-2 flex h-14 items-center justify-center gap-2 rounded-sm border border-ink text-base font-semibold hover:bg-ink hover:text-white"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z" />
+            </svg>
+            {session.dict.tryon.cta}
+          </a>
+        )}
         <p role="status" className="mt-3 min-h-5 text-sm text-graphite">
           {notice}
           {notice === session.dict.cart.added && (

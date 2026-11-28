@@ -168,7 +168,17 @@
     "total_changed": "Narx yoki mavjudlik oʻzgardi — buyurtmani qayta hisobladik. Tekshirib, yana tasdiqlang.",
     "out_of_stock": "Siz buyurtma berayotganda ayrim mahsulotlar tugab qoldi. Savatni tekshiring.",
     "status_not_allowed": "Bu amal hozir buyurtma uchun mavjud emas.",
-    "active_orders": "Jarayondagi buyurtma bor. Akkauntni u topshirilgan yoki bekor qilingandan keyin oʻchirish mumkin."
+    "active_orders": "Jarayondagi buyurtma bor. Akkauntni u topshirilgan yoki bekor qilingandan keyin oʻchirish mumkin.",
+    "consent_required": "Surat qayta ishlanishiga rozilikni tasdiqlang.",
+    "too_large": "Fayl 12 MB dan katta.",
+    "bad_format": "JPEG, PNG yoki WEBP formatidagi surat kerak.",
+    "too_small": "Surat juda kichik: tomoni kamida 512 piksel boʻlishi kerak.",
+    "no_person": "Odam koʻrinmayapti. Yuzingiz kadrga tushadigan qilib suratga tushing.",
+    "many_people": "Kadrda bir necha kishi bor. Faqat siz boʻlgan surat kerak.",
+    "need_full_body": "Bu kiyim uchun toʻliq boʻyli surat kerak: oyoqlar koʻrinishi kerak.",
+    "not_available": "Bu kiyim uchun sinab koʻrish hozircha mavjud emas.",
+    "quota_exceeded": "Urinishlar tugadi. Kiring yoki ertaga keling.",
+    "tryon_unavailable": "Kiyinish xonasi vaqtincha ishlamayapti. Keyinroq urinib koʻring."
   },
   "cart": {
     "title": "Savat",
@@ -318,5 +328,47 @@
       "online": "Karta orqali onlayn",
       "cash": "Qabul qilganda"
     }
+  },
+  "tryon": {
+    "title": "Kiyinish xonasi",
+    "cta": "Oʻzingizda sinab koʻring",
+    "intro": "Suratingizni yuklang — bir necha soniyada kiyimni oʻzingizda koʻrasiz.",
+    "tipsTitle": "Qanday suratga tushish kerak",
+    "tips": [
+      "Shim va kurtkalar uchun toʻliq boʻy, futbolka va koʻylaklar uchun belgacha",
+      "Yuzingiz kameraga qaragan, qoʻllar tana boʻylab",
+      "Bir tekis yorugʻlik, kuchli soyasiz",
+      "Kadrda faqat siz"
+    ],
+    "upload": "Surat tanlash",
+    "uploading": "Surat tekshirilmoqda…",
+    "consent": "Suratni tashqi kiyinish xizmati qayta ishlashiga roziman. Surat va obrazlar 30 kun saqlanadi, ularni istalgan vaqtda oʻchirish mumkin.",
+    "consentRequired": "Surat yuklash uchun roziligingizni belgilang.",
+    "yourPhotos": "Suratlaringiz",
+    "newPhoto": "Boshqa surat",
+    "deletePhoto": "Surat va uning obrazlarini oʻchirish",
+    "chooseItem": "Katalogdan kiyim tanlang — sinab koʻrish mumkin boʻlganlarida «Oʻzingizda sinab koʻring» tugmasi bor.",
+    "toCatalog": "Katalogga",
+    "start": "Sinab koʻrish",
+    "stageQueued": "Tayyorlanmoqda…",
+    "stageFit": "Oʻlcham moslanmoqda…",
+    "stageDetails": "Tafsilotlar chizilmoqda…",
+    "stageAlmost": "Deyarli tayyor…",
+    "cancel": "Bekor qilish",
+    "before": "Oldin",
+    "after": "Keyin",
+    "compare": "Solishtirish: oldin va keyin",
+    "otherColor": "Boshqa rang",
+    "download": "Yuklab olish",
+    "share": "Ulashish",
+    "delete": "Oʻchirish",
+    "looks": "Mening obrazlarim",
+    "noLooks": "Bu yerda sinab koʻrganlaringiz paydo boʻladi.",
+    "left": "Qolgan urinishlar: {left} / {limit}",
+    "leftToday": "Bugun qolgan urinishlar: {left} / {limit}",
+    "failed": "Sinab koʻrish amalga oshmadi. Yana urinib koʻring — limit sarflanmadi.",
+    "retry": "Qayta urinish",
+    "unavailable": "Kiyinish xonasi vaqtincha ishlamayapti. Keyinroq kiring.",
+    "loginForMore": "Kirib, davom ettirish"
   }
 }

@@ -13,6 +13,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.cart.models import Cart
 from apps.cart.services import merge_guest_cart
 from apps.core.guest import GUEST_COOKIE, read_guest_token
+from apps.tryon.services import merge_guest as merge_guest_tryon
 from apps.wishlist.models import WishlistItem
 from apps.wishlist.services import merge_guest_wishlist
 
@@ -63,6 +64,7 @@ def login_response(request, user: User, serializer_class, status: int = 200) -> 
     guest_token = read_guest_token(request)
     merge_guest_cart(guest_token, user)
     merge_guest_wishlist(guest_token, user)
+    merge_guest_tryon(guest_token, user)
 
     refresh = RefreshToken.for_user(user)
     user.last_login = timezone.now()

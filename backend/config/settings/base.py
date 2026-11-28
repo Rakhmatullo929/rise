@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.promo",
     "apps.orders",
     "apps.payments",
+    "apps.tryon",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,12 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+# Фото покупателей и образы: не публичные, отдаются только по подписанной ссылке через API.
+PRIVATE_MEDIA_ROOT = env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private"))
+STORAGES["private"] = {
+    "BACKEND": "django.core.files.storage.FileSystemStorage",
+    "OPTIONS": {"location": PRIVATE_MEDIA_ROOT},
+}
 if S3_BUCKET:
     STORAGES["default"] = {
         "BACKEND": "storages.backends.s3.S3Storage",
@@ -193,6 +200,19 @@ ATMOS_DELIVERY_IKPU = env("ATMOS_DELIVERY_IKPU", default="")
 ATMOS_CALLBACK_NETWORKS = env.list("ATMOS_CALLBACK_NETWORKS", default=["92.63.207.0/24"])
 # Сколько ждём оплату онлайн, прежде чем отменить заказ и вернуть товар на склад.
 ORDER_PAYMENT_TIMEOUT_MINUTES = env.int("ORDER_PAYMENT_TIMEOUT_MINUTES", default=30)
+# Примерочная: fake — заглушка без затрат (разработка и CI), fashn — FASHN API.
+TRYON_PROVIDER = env("TRYON_PROVIDER", default="fake")
+# Второй провайдер на случай сбоя основного: gemini или пусто.
+TRYON_FALLBACK_PROVIDER = env("TRYON_FALLBACK_PROVIDER", default="")
+FASHN_API_KEY = env("FASHN_API_KEY", default="")
+FASHN_MODEL = env("FASHN_MODEL", default="tryon-v1.6")
+FASHN_USD_PER_CREDIT = env.float("FASHN_USD_PER_CREDIT", default=0.075)
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="")
+GEMINI_USD_PER_IMAGE = env.float("GEMINI_USD_PER_IMAGE", default=0.04)
+TRYON_RETENTION_DAYS = env.int("TRYON_RETENTION_DAYS", default=30)
+TRYON_LINK_SECONDS = 600
+
 # Уведомление о новых заказах в Telegram: бот и чат операторов. Пусто — не отправляем.
 TELEGRAM_ORDERS_CHAT_ID = env("TELEGRAM_ORDERS_CHAT_ID", default="")
 
@@ -220,6 +240,7 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE: dict = {
     "orders-expire-unpaid": {"task": "apps.orders.tasks.expire_unpaid_orders", "schedule": 60.0},
+    "tryon-purge-expired": {"task": "apps.tryon.tasks.purge_expired", "schedule": 60.0 * 60},
 }
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")

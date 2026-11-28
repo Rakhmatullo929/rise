@@ -168,7 +168,17 @@
     "total_changed": "Prices or availability changed, so we recalculated your order. Please check and confirm again.",
     "out_of_stock": "Some items sold out while you were checking out. Please review your cart.",
     "status_not_allowed": "This action is not available for the order right now.",
-    "active_orders": "You have an order in progress. You can delete the account after it is delivered or cancelled."
+    "active_orders": "You have an order in progress. You can delete the account after it is delivered or cancelled.",
+    "consent_required": "Please confirm consent to process the photo.",
+    "too_large": "The file is larger than 12 MB.",
+    "bad_format": "Please use a JPEG, PNG or WEBP photo.",
+    "too_small": "The photo is too small: each side must be at least 512 pixels.",
+    "no_person": "No person found. Face the camera so your face is in the frame.",
+    "many_people": "There are several people in the photo. Use one where you are alone.",
+    "need_full_body": "This item needs a full-length photo with your legs visible.",
+    "not_available": "Try-on is not available for this item yet.",
+    "quota_exceeded": "You are out of try-ons. Sign in or come back tomorrow.",
+    "tryon_unavailable": "The fitting room is temporarily unavailable. Try again later."
   },
   "cart": {
     "title": "Cart",
@@ -318,5 +328,47 @@
       "online": "Card online",
       "cash": "On delivery"
     }
+  },
+  "tryon": {
+    "title": "Fitting room",
+    "cta": "Try it on",
+    "intro": "Upload your photo and see the item on you in seconds.",
+    "tipsTitle": "How to take the photo",
+    "tips": [
+      "Full length for trousers and jackets, waist up for tees and shirts",
+      "Facing the camera, arms at your sides",
+      "Even light, no harsh shadows",
+      "Only you in the frame"
+    ],
+    "upload": "Choose a photo",
+    "uploading": "Checking the photo…",
+    "consent": "I agree that an external try-on service will process my photo. Photos and looks are kept for 30 days and can be deleted at any time.",
+    "consentRequired": "Tick the consent box to upload a photo.",
+    "yourPhotos": "Your photos",
+    "newPhoto": "Another photo",
+    "deletePhoto": "Delete photo and its looks",
+    "chooseItem": "Pick an item in the catalog — items you can try on have a “Try it on” button.",
+    "toCatalog": "To catalog",
+    "start": "Try on",
+    "stageQueued": "Getting ready…",
+    "stageFit": "Fitting the garment…",
+    "stageDetails": "Adding the details…",
+    "stageAlmost": "Almost there…",
+    "cancel": "Cancel",
+    "before": "Before",
+    "after": "After",
+    "compare": "Compare before and after",
+    "otherColor": "Another color",
+    "download": "Download",
+    "share": "Share",
+    "delete": "Delete",
+    "looks": "My looks",
+    "noLooks": "Your try-ons will appear here.",
+    "left": "Try-ons left: {left} of {limit}",
+    "leftToday": "Try-ons left today: {left} of {limit}",
+    "failed": "The try-on failed. Try again — it did not count towards your limit.",
+    "retry": "Try again",
+    "unavailable": "The fitting room is temporarily unavailable. Please come back later.",
+    "loginForMore": "Sign in to keep trying on"
   }
 }

@@ -581,6 +581,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tryon/files/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Фото или образ по подписанной ссылке. Ссылка живёт 10 минут. */
+        get: operations["tryon_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tryon_job_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_job"];
+        put?: never;
+        post?: never;
+        /** @description Отменяет примерку, если она ещё идёт, или удаляет готовую. */
+        delete: operations["tryon_job_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/looks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_looks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/looks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_look"];
+        put?: never;
+        post?: never;
+        /** @description Отменяет примерку, если она ещё идёт, или удаляет готовую. */
+        delete: operations["tryon_look_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_photos"];
+        put?: never;
+        post: operations["tryon_photo_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_photo"];
+        put?: never;
+        post?: never;
+        /** @description Удаляет фото и все образы, сделанные из него. */
+        delete: operations["tryon_photo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tryon/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tryon_quota"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wishlist": {
         parameters: {
             query?: never;
@@ -794,6 +926,13 @@ export interface components {
             colors: components["schemas"]["Color"][];
             price: components["schemas"]["PriceRange"];
         };
+        /**
+         * @description * `full` - В полный рост
+         *     * `half` - По пояс
+         *     * `unknown` - Не определено
+         * @enum {string}
+         */
+        FramingEnum: "full" | "half" | "unknown";
         GoogleLoginRequest: {
             id_token: string;
         };
@@ -818,6 +957,57 @@ export interface components {
             new_arrivals: components["schemas"]["ProductCard"][];
             collections: components["schemas"]["Collection"][];
         };
+        Job: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Статус */
+            readonly status: components["schemas"]["JobStatusEnum"];
+            /** Format: uuid */
+            readonly photo_id: string;
+            readonly variant_id: number | null;
+            readonly product: components["schemas"]["JobProduct"] | null;
+            readonly photo_url: string;
+            readonly result_url: string | null;
+            /** Из кэша */
+            readonly from_cache: boolean;
+            readonly error: components["schemas"]["JobError"] | null;
+            /**
+             * Время, с
+             * Format: double
+             */
+            readonly seconds: number | null;
+            /**
+             * Создана
+             * Format: date-time
+             */
+            readonly created_at: string;
+        };
+        JobCreateRequest: {
+            /** Format: uuid */
+            photo_id: string;
+            variant_id: number;
+        };
+        JobError: {
+            code: string;
+            message: string;
+        };
+        JobProduct: {
+            slug: string;
+            name: string;
+            color: string;
+            color_name: string;
+            size: string | null;
+            price: number;
+        };
+        /**
+         * @description * `queued` - В очереди
+         *     * `running` - Генерируется
+         *     * `done` - Готово
+         *     * `failed` - Ошибка
+         *     * `cancelled` - Отменено
+         * @enum {string}
+         */
+        JobStatusEnum: "queued" | "running" | "done" | "failed" | "cancelled";
         /**
          * @description * `ru` - Русский
          *     * `uz` - Oʻzbekcha
@@ -1057,8 +1247,38 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodEnum: "online" | "cash";
+        /**
+         * @description * `device` - device
+         *     * `day` - day
+         * @enum {string}
+         */
+        PeriodEnum: "device" | "day";
         PhoneRequestRequest: {
             phone: string;
+        };
+        Photo: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Кадр */
+            readonly framing: components["schemas"]["FramingEnum"];
+            /** @description Подписанная ссылка, действует 10 минут */
+            readonly url: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /**
+             * Удалить после
+             * Format: date-time
+             */
+            readonly expires_at: string;
+        };
+        PhotoUploadRequest: {
+            /**
+             * Format: binary
+             * @description JPEG, PNG или WEBP до 12 МБ; сторона не меньше 512 px
+             */
+            image: string;
+            /** @description Согласие на обработку фото внешним сервисом */
+            consent: boolean;
         };
         PriceRange: {
             min: number | null;
@@ -1131,6 +1351,20 @@ export interface components {
             /** @description Имя бота для Telegram Login */
             telegram_bot: string | null;
         };
+        Quota: {
+            limit: number;
+            used: number;
+            left: number;
+            /**
+             * @description device — для гостя, day — для покупателя
+             *
+             *     * `device` - device
+             *     * `day` - day
+             */
+            period: components["schemas"]["PeriodEnum"];
+            available: boolean;
+            reason: components["schemas"]["ReasonEnum"] | components["schemas"]["BlankEnum"];
+        };
         Quote: {
             items: components["schemas"]["QuoteItem"][];
             /** @description Позиции корзины, которых нет в наличии: в заказ не войдут */
@@ -1159,6 +1393,14 @@ export interface components {
             delivery_zone?: number | null;
             promo_code?: string;
         };
+        /**
+         * @description * `` -
+         *     * `disabled` - disabled
+         *     * `budget` - budget
+         *     * `limit` - limit
+         * @enum {string}
+         */
+        ReasonEnum: "disabled" | "budget" | "limit";
         RefreshRequest: {
             /** @description Для приложения. Сайт передаёт cookie. */
             refresh?: string;
@@ -2316,6 +2558,263 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentCallbackAnswer"];
+                };
+            };
+        };
+    };
+    tryon_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+        };
+    };
+    tryon_job_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobCreateRequest"];
+                "multipart/form-data": components["schemas"]["JobCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    tryon_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    tryon_job_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tryon_looks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"][];
+                };
+            };
+        };
+    };
+    tryon_look: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    tryon_look_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tryon_photos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"][];
+                };
+            };
+        };
+    };
+    tryon_photo_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+        };
+    };
+    tryon_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+        };
+    };
+    tryon_photo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tryon_quota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quota"];
                 };
             };
         };

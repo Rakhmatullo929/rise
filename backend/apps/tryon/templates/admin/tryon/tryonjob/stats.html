@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Разделы</a> ›
+  <a href="{% url 'admin:tryon_tryonjob_changelist' %}">Примерки</a> › Статистика
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Платные генерации за 30 дней. Повторные примерки той же пары «фото + вещь» отдаются из кэша и ничего не стоят: {{ cached }}.
+    Всего потрачено: <b>${{ total_cost|floatformat:2 }}</b>.</p>
+  <table>
+    <thead><tr><th>День</th><th>Провайдер</th><th>Примерок</th><th>Ошибок</th><th>Доля ошибок</th><th>Среднее время, с</th><th>Стоимость, $</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.day|date:"d.m.Y" }}</td><td>{{ row.provider|default:"—" }}</td><td>{{ row.total }}</td>
+        <td>{{ row.failed }}</td><td>{{ row.error_rate }} %</td>
+        <td>{{ row.avg_seconds|floatformat:1|default:"—" }}</td><td>{{ row.cost|floatformat:2 }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">Примерок пока не было.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

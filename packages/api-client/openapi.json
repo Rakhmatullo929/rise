@@ -1892,6 +1892,446 @@
                 }
             }
         },
+        "/api/v1/tryon/files/{token}": {
+            "get": {
+                "operationId": "tryon_file",
+                "description": "Фото или образ по подписанной ссылке. Ссылка живёт 10 минут.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "image/*": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/jobs": {
+            "post": {
+                "operationId": "tryon_job_create",
+                "tags": [
+                    "tryon"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JobCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JobCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JobCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Job"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Job"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/jobs/{id}": {
+            "get": {
+                "operationId": "tryon_job",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Job"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "tryon_job_delete",
+                "description": "Отменяет примерку, если она ещё идёт, или удаляет готовую.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/looks": {
+            "get": {
+                "operationId": "tryon_looks",
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Job"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/looks/{id}": {
+            "get": {
+                "operationId": "tryon_look",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Job"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "tryon_look_delete",
+                "description": "Отменяет примерку, если она ещё идёт, или удаляет готовую.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/photos": {
+            "get": {
+                "operationId": "tryon_photos",
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Photo"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "tryon_photo_upload",
+                "tags": [
+                    "tryon"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PhotoUploadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Photo"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/photos/{id}": {
+            "get": {
+                "operationId": "tryon_photo",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Photo"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "tryon_photo_delete",
+                "description": "Удаляет фото и все образы, сделанные из него.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/tryon/quota": {
+            "get": {
+                "operationId": "tryon_quota",
+                "tags": [
+                    "tryon"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Quota"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/wishlist": {
             "get": {
                 "operationId": "wishlist",
@@ -2569,6 +3009,15 @@
                     "sizes"
                 ]
             },
+            "FramingEnum": {
+                "enum": [
+                    "full",
+                    "half",
+                    "unknown"
+                ],
+                "type": "string",
+                "description": "* `full` - В полный рост\n* `half` - По пояс\n* `unknown` - Не определено"
+            },
             "GoogleLoginRequest": {
                 "type": "object",
                 "properties": {
@@ -2657,6 +3106,167 @@
                     "collections",
                     "new_arrivals"
                 ]
+            },
+            "Job": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/JobStatusEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Статус"
+                    },
+                    "photo_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "variant_id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "product": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/JobProduct"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "photo_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "result_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "from_cache": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "title": "Из кэша"
+                    },
+                    "error": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/JobError"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "seconds": {
+                        "type": "number",
+                        "format": "double",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Время, с"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Создана"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "error",
+                    "from_cache",
+                    "id",
+                    "photo_id",
+                    "photo_url",
+                    "product",
+                    "result_url",
+                    "seconds",
+                    "status",
+                    "variant_id"
+                ]
+            },
+            "JobCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "photo_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "variant_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "photo_id",
+                    "variant_id"
+                ]
+            },
+            "JobError": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "message"
+                ]
+            },
+            "JobProduct": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "color": {
+                        "type": "string"
+                    },
+                    "color_name": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "price": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "color",
+                    "color_name",
+                    "name",
+                    "price",
+                    "size",
+                    "slug"
+                ]
+            },
+            "JobStatusEnum": {
+                "enum": [
+                    "queued",
+                    "running",
+                    "done",
+                    "failed",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `queued` - В очереди\n* `running` - Генерируется\n* `done` - Готово\n* `failed` - Ошибка\n* `cancelled` - Отменено"
             },
             "LanguageEnum": {
                 "enum": [
@@ -3360,6 +3970,14 @@
                 "type": "string",
                 "description": "* `online` - Картой онлайн (Atmos)\n* `cash` - При получении"
             },
+            "PeriodEnum": {
+                "enum": [
+                    "device",
+                    "day"
+                ],
+                "type": "string",
+                "description": "* `device` - device\n* `day` - day"
+            },
             "PhoneRequestRequest": {
                 "type": "object",
                 "properties": {
@@ -3370,6 +3988,66 @@
                 },
                 "required": [
                     "phone"
+                ]
+            },
+            "Photo": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "framing": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FramingEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Кадр"
+                    },
+                    "url": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Подписанная ссылка, действует 10 минут"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Удалить после"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "expires_at",
+                    "framing",
+                    "id",
+                    "url"
+                ]
+            },
+            "PhotoUploadRequest": {
+                "type": "object",
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "JPEG, PNG или WEBP до 12 МБ; сторона не меньше 512 px"
+                    },
+                    "consent": {
+                        "type": "boolean",
+                        "description": "Согласие на обработку фото внешним сервисом"
+                    }
+                },
+                "required": [
+                    "consent",
+                    "image"
                 ]
             },
             "PriceRange": {
@@ -3684,6 +4362,49 @@
                     "telegram_bot"
                 ]
             },
+            "Quota": {
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "used": {
+                        "type": "integer"
+                    },
+                    "left": {
+                        "type": "integer"
+                    },
+                    "period": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PeriodEnum"
+                            }
+                        ],
+                        "description": "device — для гостя, day — для покупателя\n\n* `device` - device\n* `day` - day"
+                    },
+                    "available": {
+                        "type": "boolean"
+                    },
+                    "reason": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ReasonEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "available",
+                    "left",
+                    "limit",
+                    "period",
+                    "reason",
+                    "used"
+                ]
+            },
             "Quote": {
                 "type": "object",
                 "properties": {
@@ -3799,6 +4520,15 @@
                         "maxLength": 40
                     }
                 }
+            },
+            "ReasonEnum": {
+                "enum": [
+                    "disabled",
+                    "budget",
+                    "limit"
+                ],
+                "type": "string",
+                "description": "* `` - \n* `disabled` - disabled\n* `budget` - budget\n* `limit` - limit"
             },
             "RefreshRequest": {
                 "type": "object",

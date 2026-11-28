@@ -43,8 +43,16 @@ x-backend: &backend
     ATMOS_API_KEY: ${ATMOS_API_KEY:-}
     ATMOS_CHECKOUT_URL: ${ATMOS_CHECKOUT_URL:-https://checkout.pays.uz/invoice/get}
     ATMOS_DELIVERY_IKPU: ${ATMOS_DELIVERY_IKPU:-}
+    TRYON_PROVIDER: ${TRYON_PROVIDER:-fake}
+    TRYON_FALLBACK_PROVIDER: ${TRYON_FALLBACK_PROVIDER:-}
+    FASHN_API_KEY: ${FASHN_API_KEY:-}
+    FASHN_MODEL: ${FASHN_MODEL:-tryon-v1.6}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-}
   volumes:
     - media:/app/backend/media
+    # Фото покупателей и образы — отдельно от публичных /media, Caddy их не раздаёт.
+    - private-media:/app/backend/private
   depends_on:
     db:
       condition: service_healthy
@@ -141,6 +149,7 @@ services:
 
 volumes:
   media:
+  private-media:
   db-data:
   redis-data:
   caddy-data:
