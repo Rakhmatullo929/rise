@@ -1,7 +1,7 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Image, Linking, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, FlatList, Image, Linking, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { launchCamera, launchImageLibrary, type ImagePickerResponse } from 'react-native-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { absolute, errorText } from '../api';
 import { Glass } from '../components/Glass';
 import { Header } from '../components/Header';
 import { Button, Empty } from '../components/ui';
+import { animateLayout, FadeImage, RiseIn, useReducedMotion } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space } from '../theme';
@@ -49,7 +50,7 @@ function Compare({ before, after, labels }: { before: string; after: string; lab
       onAccessibilityAction={event => setSplit(value => Math.min(1, Math.max(0, value + (event.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))))}
       {...responder.panHandlers}
     >
-      <Image source={{ uri: after }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+      <FadeImage source={{ uri: after }} style={StyleSheet.absoluteFill} resizeMode="contain" />
       <View style={[styles.clip, { width: width * split }]}>
         <Image source={{ uri: before }} style={{ width, height: '100%' }} resizeMode="contain" />
       </View>
@@ -60,6 +61,26 @@ function Compare({ before, after, labels }: { before: string; after: string; lab
       <Glass tone="dark" style={[styles.tag, styles.tagRight]}>
         <Text style={styles.tagText}>{labels.after}</Text>
       </Glass>
+    </View>
+  );
+}
+
+/** Полоса ожидания: быстро набирает первые проценты, потом замедляется и не доходит до конца, пока нет ответа. */
+function Progress({ started }: { started: number }) {
+  const reduced = useReducedMotion();
+  const value = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    value.setValue(0.06);
+    if (reduced) {
+      value.setValue(0.5);
+      return;
+    }
+    Animated.timing(value, { toValue: 0.92, duration: 25_000, easing: t => 1 - Math.pow(1 - t, 3), useNativeDriver: false }).start();
+  }, [started, reduced, value]);
+  const width = value.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  return (
+    <View style={styles.track}>
+      <Animated.View style={[styles.bar, { width }]} />
     </View>
   );
 }
@@ -102,6 +123,9 @@ export function TryOnScreen() {
       setTick(Date.now());
       const { data } = await api.GET('/api/v1/tryon/jobs/{id}', { params: { path: { id: job.id } } });
       if (data) {
+        if (data.status !== job.status) {
+          animateLayout();
+        }
         setJob(data);
         if (data.status !== 'queued' && data.status !== 'running') {
           void quota.refetch();
@@ -119,6 +143,7 @@ export function TryOnScreen() {
   const tryVariant = sized ?? variants.find(v => v.stock_level !== 'out') ?? variants[0];
 
   const upload = async (result: ImagePickerResponse) => {
+    animateLayout();
     if (result.didCancel) {
       return;
     }
@@ -219,15 +244,18 @@ export function TryOnScreen() {
           <View style={styles.stage}>
             {photo ? <Image source={{ uri: absolute(photo.url) }} style={[StyleSheet.absoluteFill, styles.dim]} resizeMode="contain" /> : null}
             <View style={styles.progress}>
-              <Text style={styles.stageText} accessibilityLiveRegion="polite">
-                {stage}
-              </Text>
-              <Button kind="ghost" title={t.cancel} onPress={() => void cancel()} />
+              <Progress started={started} />
+              <RiseIn key={stage}>
+                <Text style={styles.stageText} accessibilityLiveRegion="polite">
+                  {stage}
+                </Text>
+              </RiseIn>
+              <Button kind="outlineLight" title={t.cancel} onPress={() => void cancel()} />
             </View>
           </View>
         ) : photo ? (
           <View style={styles.stage}>
-            <Image source={{ uri: absolute(photo.url) }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel={t.yourPhotos} />
+            <FadeImage source={{ uri: absolute(photo.url) }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel={t.yourPhotos} />
           </View>
         ) : (
           <View style={styles.intro}>
@@ -308,7 +336,11 @@ export function TryOnScreen() {
               })}
             </View>
           ) : null}
-          {notice ? <Text style={styles.white}>{notice}</Text> : null}
+          {notice ? (
+            <RiseIn key={notice}>
+              <Text style={styles.white}>{notice}</Text>
+            </RiseIn>
+          ) : null}
           <View style={styles.row}>
             <Button kind="kraft" title={t.start} onPress={() => void start()} disabled={!photo || running || q?.available === false} style={styles.flex} />
             <Button kind="light" title={dict.product.addToCart} onPress={() => void addToCart()} style={styles.flex} />
@@ -340,7 +372,7 @@ export function LooksScreen() {
         ListEmptyComponent={<Empty text={t.noLooks} />}
         renderItem={({ item }) => (
           <View style={{ width: size, gap: space[1] }}>
-            <Image source={{ uri: absolute(item.result_url) }} style={{ width: size, height: size * 1.33, backgroundColor: colors.inkSurface }} resizeMode="cover" accessibilityLabel={item.product?.name} />
+            <FadeImage source={{ uri: absolute(item.result_url) }} style={{ width: size, height: size * 1.33, backgroundColor: colors.inkSurface }} resizeMode="cover" accessibilityLabel={item.product?.name} />
             <Text style={styles.muted} numberOfLines={1}>
               {item.product ? `${item.product.name} · ${item.product.color_name}` : ''}
             </Text>
@@ -372,6 +404,8 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.4 },
   progress: { position: 'absolute', left: 0, right: 0, bottom: space[6], alignItems: 'center', gap: space[2] },
   stageText: { color: colors.white, fontSize: 18 },
+  track: { height: 3, alignSelf: 'stretch', marginHorizontal: space[8], borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' },
+  bar: { height: 3, backgroundColor: colors.kraft },
   intro: { backgroundColor: colors.inkSurface, padding: space[6], gap: space[2] },
   white: { color: colors.white, fontSize: 15, flexShrink: 1 },
   subtitle: { color: colors.white, fontWeight: '600', marginTop: space[3] },

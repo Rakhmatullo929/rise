@@ -6,3 +6,186 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+/* ── Движение ────────────────────────────────────────────────────────────
+   Правило: старое уходит быстро (150 мс), новое приходит мягче (≈ 250 мс).
+   Всё отключается при «Уменьшить движение» в системе. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-exit: 150ms;
+  --duration-enter: 260ms;
+  --duration-move: 420ms;
+}
+
+@theme {
+  --animate-fade-in: fade-in 360ms var(--ease-out) both;
+  --animate-rise-in: rise-in 420ms var(--ease-out) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Переход между страницами (components/route-transition.tsx) */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: var(--duration-exit) ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.page-enter) {
+  animation:
+    var(--duration-enter) var(--ease-out) var(--duration-exit) both vt-fade,
+    var(--duration-move) var(--ease-out) both vt-rise;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
+/* Шапка не участвует в переходе: точка опоры, пока меняется содержимое */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Фото товара «перелетает» из каталога в карточку */
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: vt-morph-blur;
+}
+
+@keyframes vt-morph-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+
+/* Окна: вход, корзина-подтверждение, таблица размеров */
+dialog {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 260ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Отклик на наведение и нажатие у всех ссылок и кнопок. :where — без веса, классы Tailwind важнее */
+@layer base {
+  :where(a, button, summary, label[for], [role="button"], [role="tab"], [role="radio"]) {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease,
+      transform 150ms var(--ease-out);
+  }
+
+  :where(button, [role="button"]):active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  :where(details) > :where(:not(summary)) {
+    animation: rise-in 300ms var(--ease-out) both;
+  }
+
+  html:focus-within {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  *,
+  *::before,
+  *::after,
+  dialog,
+  dialog::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Заглушка загрузки уступает место данным (components/reveal.tsx) */
+::view-transition-old(.reveal-out) {
+  animation:
+    var(--duration-exit) ease-out both vt-fade reverse,
+    var(--duration-exit) ease-out both vt-rise reverse;
+}
+
+::view-transition-new(.reveal-in) {
+  animation:
+    var(--duration-enter) var(--ease-out) var(--duration-exit) both vt-fade,
+    var(--duration-move) var(--ease-out) both vt-rise;
+}

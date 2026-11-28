@@ -2,7 +2,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { track } from '../analytics';
@@ -11,6 +11,7 @@ import { Glass } from '../components/Glass';
 import { Header } from '../components/Header';
 import { Icon } from '../components/Icon';
 import { Button, Empty, Loading, Price } from '../components/ui';
+import { animateLayout, FadeImage, PressableScale, RiseIn } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space } from '../theme';
@@ -68,6 +69,7 @@ export function ProductScreen() {
     setBusy(false);
     if (data) {
       setCartCount(data.count);
+      animateLayout();
       setNotice(dict.cart.added);
       track('add_to_cart', { product_slug: product.slug, value: selected.price });
     } else {
@@ -92,7 +94,7 @@ export function ProductScreen() {
             data={color?.images ?? []}
             keyExtractor={uri => uri}
             renderItem={({ item }) => (
-              <Image source={{ uri: item }} style={{ width, height: width * 1.15 }} resizeMode="contain" accessibilityLabel={product.name} />
+              <FadeImage source={{ uri: item }} style={{ width, height: width * 1.15 }} resizeMode="contain" accessibilityLabel={product.name} />
             )}
           />
         </View>
@@ -115,6 +117,7 @@ export function ProductScreen() {
                     accessibilityLabel={c.name}
                     accessibilityState={{ selected: c.slug === color?.slug }}
                     onPress={() => {
+                      animateLayout();
                       setColorSlug(c.slug);
                       setSize(null);
                     }}
@@ -140,7 +143,10 @@ export function ProductScreen() {
                       accessibilityLabel={out ? `${value}, ${dict.product.outOfStock}` : value}
                       accessibilityState={{ selected: active, disabled: out }}
                       disabled={out}
-                      onPress={() => setSize(value)}
+                      onPress={() => {
+                        animateLayout();
+                        setSize(value);
+                      }}
                       style={[styles.size, active && styles.sizeActive, out && styles.sizeOut]}
                     >
                       <Text style={[styles.sizeText, active && { color: colors.white }, out && styles.strike]}>{value}</Text>
@@ -173,20 +179,22 @@ export function ProductScreen() {
       <View style={styles.top} pointerEvents="box-none">
         <Header
           right={
-            <Pressable accessibilityRole="button" accessibilityLabel={liked ? dict.wishlist.remove : dict.wishlist.add} onPress={() => void toggleWish(product.slug)}>
+            <PressableScale scaleTo={0.85} accessibilityRole="button" accessibilityLabel={liked ? dict.wishlist.remove : dict.wishlist.add} onPress={() => void toggleWish(product.slug)}>
               <Glass interactive style={styles.round}>
                 <Icon name="heart" filled={liked} size={22} />
               </Glass>
-            </Pressable>
+            </PressableScale>
           }
         />
       </View>
 
       <Glass style={[styles.buy, { bottom: insets.bottom + space[3] }]}>
         {notice ? (
-          <Text accessibilityRole="alert" style={styles.notice}>
-            {notice}
-          </Text>
+          <RiseIn key={notice}>
+            <Text accessibilityRole="alert" style={styles.notice}>
+              {notice}
+            </Text>
+          </RiseIn>
         ) : null}
         <Button
           title={`${dict.product.addToCart} · ${price.toLocaleString('ru-RU')}`}

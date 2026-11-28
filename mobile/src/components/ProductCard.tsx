@@ -1,9 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Schemas } from '@rise/api-client';
 
+import { FadeImage, PressableScale } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space } from '../theme';
@@ -18,7 +19,8 @@ export function ProductCard({ product, width }: { product: Schemas['ProductCard'
   const toggleWish = useSession(state => state.toggleWish);
 
   return (
-    <Pressable
+    <PressableScale
+      scaleTo={0.97}
       accessibilityRole="link"
       accessibilityLabel={product.name}
       onPress={() => navigation.navigate('Product', { slug: product.slug })}
@@ -26,7 +28,7 @@ export function ProductCard({ product, width }: { product: Schemas['ProductCard'
     >
       <View style={[styles.photo, { height: width * 1.33 }]}>
         {product.image ? (
-          <Image source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
+          <FadeImage source={{ uri: product.image }} style={styles.image} resizeMode="contain" />
         ) : null}
         {product.is_new ? <Text style={styles.badge}>{dict.card.new}</Text> : null}
         <Pressable
@@ -44,7 +46,7 @@ export function ProductCard({ product, width }: { product: Schemas['ProductCard'
       </Text>
       <Price value={product.price} old={product.old_price} locale={locale} size={14} />
       {!product.in_stock ? <Text style={styles.out}>{dict.card.outOfStock}</Text> : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

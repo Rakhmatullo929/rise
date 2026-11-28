@@ -26,7 +26,7 @@ export function WishlistView() {
     <ProductGrid>
       {visible.map((product) => (
         <div key={product.slug} className="relative">
-          <ProductCard product={product} locale={locale} labels={{ new: dict.card.new, outOfStock: dict.card.outOfStock }} />
+          <ProductCard product={product} locale={locale} labels={{ new: dict.card.new, outOfStock: dict.card.outOfStock }} morph />
           <button
             type="button"
             onClick={() => void toggleWish(product.slug)}

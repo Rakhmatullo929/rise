@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 
 import type { Schemas } from "@rise/api-client";
 import type { Locale } from "@rise/shared";
@@ -104,14 +104,20 @@ export function ProductView({
         {(images.length ? images : [null]).map((src, index) => (
           <div key={src ?? index} className={`relative aspect-[4/5] bg-sand ${index === 0 && images.length % 2 ? "col-span-2" : ""}`}>
             {src && (
-              <Image
-                src={src}
-                alt={index === 0 ? `${product.name}, ${color?.name ?? ""}` : `${labels.photo} ${index + 1}`}
-                fill
-                preload={index === 0}
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-contain p-[10%]"
-              />
+              <ViewTransition
+                name={index === 0 ? `product-${product.slug}` : undefined}
+                share={index === 0 ? "morph" : "none"}
+                default="none"
+              >
+                <Image
+                  src={src}
+                  alt={index === 0 ? `${product.name}, ${color?.name ?? ""}` : `${labels.photo} ${index + 1}`}
+                  fill
+                  preload={index === 0}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="animate-fade-in object-contain p-[10%]"
+                />
+              </ViewTransition>
             )}
           </div>
         ))}

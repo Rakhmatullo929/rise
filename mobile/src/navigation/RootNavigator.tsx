@@ -1,10 +1,11 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '../components/Glass';
 import { Icon, type IconName } from '../components/Icon';
+import { PressableScale, usePulse, useReducedMotion } from '../motion';
 import { AuthScreen } from '../screens/AuthScreen';
 import { CartScreen } from '../screens/CartScreen';
 import { CatalogScreen } from '../screens/CatalogScreen';
@@ -29,6 +30,7 @@ function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   const dict = useSession(s => s.dict);
   const cartCount = useSession(s => s.cartCount);
   const tryonEnabled = useSession(s => s.tryonEnabled);
+  const badgeScale = usePulse(cartCount);
   const labels: Record<keyof Tabs, string> = {
     Home: dict.app.tabs.home,
     Catalog: dict.app.tabs.catalog,
@@ -42,8 +44,9 @@ function GlassTabBar({ state, navigation }: BottomTabBarProps) {
           const focused = state.index === index;
           const name = route.name as keyof Tabs;
           return (
-            <Pressable
+            <PressableScale
               key={route.key}
+              scaleTo={0.9}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={name === 'Cart' && cartCount ? `${labels[name]}: ${cartCount}` : labels[name]}
@@ -53,18 +56,19 @@ function GlassTabBar({ state, navigation }: BottomTabBarProps) {
               <View>
                 <Icon name={ICONS[name]} size={24} color={focused ? colors.ink : colors.graphite} filled={false} />
                 {name === 'Cart' && cartCount > 0 ? (
-                  <View style={styles.count}>
+                  <Animated.View style={[styles.count, { transform: [{ scale: badgeScale }] }]}>
                     <Text style={styles.countText}>{cartCount}</Text>
-                  </View>
+                  </Animated.View>
                 ) : null}
               </View>
               <Text style={[styles.label, focused && styles.labelActive]}>{labels[name]}</Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </Glass>
       {tryonEnabled ? (
-        <Pressable
+        <PressableScale
+          scaleTo={0.9}
           accessibilityRole="button"
           accessibilityLabel={dict.app.tabs.tryon}
           onPress={() => navigation.getParent()?.navigate('TryOn')}
@@ -72,15 +76,20 @@ function GlassTabBar({ state, navigation }: BottomTabBarProps) {
           <Glass tone="kraft" interactive style={styles.tryon}>
             <Icon name="shirt" size={26} color={colors.ink} />
           </Glass>
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );
 }
 
 function MainTabs() {
+  const reduced = useReducedMotion();
   return (
-    <Tab.Navigator tabBar={props => <GlassTabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tab.Navigator
+      tabBar={props => <GlassTabBar {...props} />}
+      // Вкладки сменяются мягким растворением, без сдвига: это одно место, а не переход вглубь.
+      screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'fade' }}
+    >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Catalog" component={CatalogScreen} />
       <Tab.Screen name="Cart" component={CartScreen} />
@@ -94,20 +103,31 @@ function SearchScreen() {
 }
 
 export function RootNavigator() {
+  const reduced = useReducedMotion();
+  // Вглубь — сдвиг справа (на iOS системный, с жестом «назад» от любого места экрана, на Android — такой же).
+  const push = reduced ? 'fade' : Platform.OS === 'android' ? 'ios_from_right' : 'default';
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white }, statusBarStyle: 'dark' }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.white },
+        statusBarStyle: 'dark',
+        animation: push,
+        fullScreenGestureEnabled: true,
+      }}
+    >
       <Stack.Screen name="Main" component={MainTabs} />
       <Stack.Screen name="Product" component={ProductScreen} />
       <Stack.Screen name="Category" component={CatalogScreen} />
-      <Stack.Screen name="Search" component={SearchScreen} />
+      <Stack.Screen name="Search" component={SearchScreen} options={{ animation: reduced ? 'fade' : 'fade_from_bottom' }} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} />
       <Stack.Screen name="Orders" component={OrdersScreen} />
       <Stack.Screen name="Order" component={OrderScreen} />
       <Stack.Screen name="Wishlist" component={WishlistScreen} />
       <Stack.Screen name="Addresses" component={AddressesScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
-      <Stack.Screen name="TryOn" component={TryOnScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light' }} />
-      <Stack.Screen name="Looks" component={LooksScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light' }} />
+      <Stack.Screen name="TryOn" component={TryOnScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light', animation: 'fade' }} />
+      <Stack.Screen name="Looks" component={LooksScreen} options={{ contentStyle: { backgroundColor: colors.ink }, statusBarStyle: 'light', animation: 'fade' }} />
       <Stack.Screen name="Auth" component={AuthScreen} options={{ presentation: 'modal' }} />
     </Stack.Navigator>
   );

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import Link from "next/link";
 
 import type { Schemas } from "@rise/api-client";
@@ -27,25 +28,30 @@ export function ProductCard({
   locale,
   labels,
   preload = false,
+  morph = false,
 }: {
   product: Schemas["ProductCard"];
   locale: Locale;
   labels: CardLabels;
   preload?: boolean;
+  /** Фото «перелетает» в карточку товара. Только там, где товар на странице один раз: одинаковые имена ломают переход. */
+  morph?: boolean;
 }) {
   const href = productHref(locale, product.slug);
   return (
     <article className="relative flex flex-col gap-3.5">
-      <Link href={href} className="relative block aspect-[13/20] bg-sand" tabIndex={-1} aria-hidden="true">
+      <Link href={href} className="group relative block aspect-[13/20] overflow-hidden bg-sand" tabIndex={-1} aria-hidden="true">
         {product.image && (
-          <Image
-            src={product.image}
-            alt=""
-            fill
-            preload={preload}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-contain p-[12%]"
-          />
+          <ViewTransition name={morph ? `product-${product.slug}` : undefined} share={morph ? "morph" : "none"} default="none">
+            <Image
+              src={product.image}
+              alt=""
+              fill
+              preload={preload}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-contain p-[12%] transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+          </ViewTransition>
         )}
         {!product.in_stock && (
           <span className="absolute inset-x-0 bottom-0 bg-white/80 py-2 text-center text-xs font-medium">

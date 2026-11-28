@@ -10,6 +10,7 @@ import { Header } from '../components/Header';
 import { Icon } from '../components/Icon';
 import { ProductCard } from '../components/ProductCard';
 import { Button, Empty, Loading, styles as ui } from '../components/ui';
+import { animateLayout } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space, text } from '../theme';
@@ -176,6 +177,7 @@ export function CatalogScreen({ mode = 'catalog' }: { mode?: 'catalog' | 'search
             <Button
               title={dict.app.apply}
               onPress={() => {
+                animateLayout();
                 setFilters(draft);
                 setOpen(false);
               }}
@@ -193,7 +195,10 @@ function Option({ label, active, onPress, swatch }: { label: string; active: boo
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected: active }}
-      onPress={onPress}
+      onPress={() => {
+        animateLayout();
+        onPress();
+      }}
       style={[styles.option, active && styles.optionActive]}
     >
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}

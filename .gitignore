@@ -32,3 +32,6 @@ e2e/playwright-report/
 # Резервные копии и история выкладок на сервере
 infra/backups/
 infra/releases.log
+
+# Видео записей экрана — тяжёлые, в репозиторий не кладём
+docs/screenshots/**/*.mp4

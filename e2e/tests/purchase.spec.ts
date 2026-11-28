@@ -14,7 +14,13 @@ test("поиск → карточка → корзина → заказ → те
   await page.getByRole("link", { name: /Футболка базовая/ }).first().click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Футболка базовая");
-  await page.getByRole("group", { name: /Размер/ }).getByRole("button", { name: "M", exact: true }).click();
+  // Первый размер в наличии: тестовые покупки со временем раскупают отдельные размеры.
+  await page
+    .getByRole("group", { name: /Размер/ })
+    .locator("button:not([disabled])")
+    .filter({ hasText: /^(X{0,3}[SML]|\d{2})$/ })
+    .first()
+    .click();
   await page.getByRole("button", { name: "В корзину" }).click();
   await expect(page.getByText("Добавлено в корзину")).toBeVisible();
 

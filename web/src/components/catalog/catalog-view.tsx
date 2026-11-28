@@ -131,7 +131,7 @@ export async function CatalogView({
         <div className="mt-6">
           <ProductGrid>
             {products.results.map((product, index) => (
-              <ProductCard key={product.slug} product={product} locale={locale} labels={cardLabels} preload={index < 4} />
+              <ProductCard key={product.slug} product={product} locale={locale} labels={cardLabels} preload={index < 4} morph />
             ))}
           </ProductGrid>
           <LoadMore

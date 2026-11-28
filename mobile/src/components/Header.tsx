@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PressableScale } from '../motion';
 import { useDict } from '../session';
 import { colors, space } from '../theme';
 import { Glass } from './Glass';
@@ -17,11 +18,11 @@ export function Header({ title, dark, right, modal }: { title?: string; dark?: b
   return (
     <View style={[styles.header, { paddingTop: modal ? space[4] : insets.top + space[2] }]}>
       {navigation.canGoBack() ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={dict.app.close} onPress={() => navigation.goBack()}>
+        <PressableScale scaleTo={0.9} accessibilityRole="button" accessibilityLabel={dict.app.close} onPress={() => navigation.goBack()}>
           <Glass tone={dark ? 'dark' : 'light'} interactive style={styles.round}>
             <Icon name="back" color={fg} size={22} />
           </Glass>
-        </Pressable>
+        </PressableScale>
       ) : (
         <View style={styles.round} />
       )}

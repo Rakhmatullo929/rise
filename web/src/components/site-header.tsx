@@ -39,7 +39,7 @@ export async function SiteHeader() {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
 
   return (
-    <header>
+    <header style={{ viewTransitionName: "site-header" }}>
       <div className="bg-ink text-white">
         <div className="mx-auto flex min-h-11 max-w-[1360px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 text-xs sm:px-10">
           <span className="hidden sm:inline">{dict.topBar.delivery}</span>

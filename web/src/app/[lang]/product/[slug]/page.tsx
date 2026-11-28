@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import type { Locale } from "@rise/shared";
 
@@ -11,6 +10,7 @@ import { getProduct } from "@/lib/data";
 import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionaries";
 import { alternates, openGraph } from "@/lib/seo";
 import { catalogHref, productHref } from "@/lib/urls";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/product/[slug]">): Promise<Metadata> {
   const [{ slug }, locale] = await Promise.all([params, getLocale()]);
@@ -124,6 +124,7 @@ async function ProductContent({
                 product={item}
                 locale={locale}
                 labels={{ new: dict.card.new, outOfStock: dict.card.outOfStock }}
+                morph
               />
             ))}
           </ProductGrid>
@@ -137,7 +138,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
     <main className="mx-auto w-full max-w-[1360px] px-4 pt-6 sm:px-10">
-      <Suspense
+      <Reveal
         fallback={
           <div aria-hidden="true" className="mt-10 flex flex-wrap gap-12">
             <div className="aspect-[4/5] flex-[3_1_560px] bg-sand-light" />
@@ -149,7 +150,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         }
       >
         <ProductContent locale={locale} dict={dict} params={params} searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }

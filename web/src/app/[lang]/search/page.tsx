@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { CatalogSkeleton, CatalogView } from "@/components/catalog/catalog-view";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { Reveal } from "@/components/reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
@@ -13,9 +13,9 @@ export default async function SearchPage({ searchParams }: PageProps<"/[lang]/se
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
     <main className="mx-auto w-full max-w-[1360px] px-4 pt-10 sm:px-10">
-      <Suspense fallback={<CatalogSkeleton />}>
+      <Reveal fallback={<CatalogSkeleton />}>
         <CatalogView locale={locale} dict={dict} searchParams={searchParams} mode="search" />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }

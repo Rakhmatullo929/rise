@@ -1,7 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Schemas } from '@rise/api-client';
@@ -11,6 +11,7 @@ import { errorText } from '../api';
 import { Glass } from '../components/Glass';
 import { Icon } from '../components/Icon';
 import { Button, Empty, Loading } from '../components/ui';
+import { animateLayout, FadeImage, RiseIn } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space, text } from '../theme';
@@ -26,6 +27,8 @@ export function CartScreen() {
   const apply = useCallback(
     (data: Schemas['Cart'] | undefined, apiError?: unknown) => {
       if (data) {
+        // Позиция плавно уходит, итог и остальные строки съезжают на место.
+        animateLayout();
         setCart(data);
         setCartCount(data.count);
         setError('');
@@ -76,7 +79,7 @@ export function CartScreen() {
           return (
             <View style={[styles.item, unavailable && styles.faded]}>
               <Pressable accessibilityRole="link" onPress={() => navigation.navigate('Product', { slug: item.product_slug, color: item.color.slug })} style={styles.photo}>
-                {item.image ? <Image source={{ uri: item.image }} style={styles.image} resizeMode="contain" /> : null}
+                {item.image ? <FadeImage source={{ uri: item.image }} style={styles.image} resizeMode="contain" /> : null}
               </Pressable>
               <View style={styles.info}>
                 <View style={styles.rowBetween}>
@@ -118,7 +121,8 @@ export function CartScreen() {
         }}
       />
       {cart.count > 0 ? (
-        <Glass style={[styles.total, { bottom: insets.bottom + 92 }]}>
+        <RiseIn style={[styles.total, { bottom: insets.bottom + 92 }]}>
+        <Glass style={styles.totalInner}>
           <View style={styles.rowBetween}>
             <Text style={styles.muted}>{t.total}</Text>
             <Text style={styles.totalSum}>{formatPrice(cart.subtotal, locale)}</Text>
@@ -126,6 +130,7 @@ export function CartScreen() {
           {error ? <Text style={styles.notice}>{error}</Text> : null}
           <Button title={t.checkout} onPress={() => (user ? navigation.navigate('Checkout') : navigation.navigate('Auth', { mode: 'login' }))} />
         </Glass>
+        </RiseIn>
       ) : null}
     </View>
   );
@@ -147,6 +152,7 @@ const styles = StyleSheet.create({
   step: { width: 44, height: 40, alignItems: 'center', justifyContent: 'center' },
   qty: { width: 24, textAlign: 'center', fontWeight: '600', color: colors.ink },
   sum: { fontWeight: '600', color: colors.ink },
-  total: { position: 'absolute', left: space[3], right: space[3], borderRadius: 24, padding: space[3], gap: space[2] },
+  total: { position: 'absolute', left: space[3], right: space[3] },
+  totalInner: { borderRadius: 24, padding: space[3], gap: space[2] },
   totalSum: { fontSize: 20, fontWeight: '600', color: colors.ink },
 });

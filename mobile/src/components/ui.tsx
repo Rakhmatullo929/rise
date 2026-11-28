@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { formatPrice, type Locale } from '@rise/shared';
 
+import { PressableScale } from '../motion';
 import { colors, minTouchTarget, radius, space } from '../theme';
 
 export function Button({
@@ -29,23 +30,19 @@ export function Button({
     outlineLight: { bg: 'transparent', fg: colors.white, border: 'rgba(255,255,255,0.5)' },
   }[kind];
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || busy, busy }}
       disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: palette.bg, borderColor: palette.border, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
-        style,
-      ]}
+      style={[styles.button, { backgroundColor: palette.bg, borderColor: palette.border, opacity: disabled ? 0.45 : 1 }, style]}
     >
       {busy ? (
         <ActivityIndicator color={palette.fg} />
       ) : (
         <Text style={[styles.buttonText, { color: palette.fg }]}>{title}</Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

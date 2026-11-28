@@ -2,7 +2,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, FlatList, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatPrice } from '@rise/shared';
@@ -11,6 +11,7 @@ import { errorText } from '../api';
 import { Header } from '../components/Header';
 import { ProductCard } from '../components/ProductCard';
 import { Button, Empty, Loading } from '../components/ui';
+import { FadeImage } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space } from '../theme';
@@ -140,7 +141,7 @@ export function OrderScreen() {
         ) : null}
         {data.items.map(item => (
           <View key={item.id} style={styles.item}>
-            <View style={styles.thumb}>{item.image ? <Image source={{ uri: item.image }} style={styles.flex} resizeMode="contain" /> : null}</View>
+            <View style={styles.thumb}>{item.image ? <FadeImage source={{ uri: item.image }} style={styles.flex} resizeMode="contain" /> : null}</View>
             <View style={styles.flex}>
               <Text style={styles.text}>{item.name}</Text>
               <Text style={styles.muted}>

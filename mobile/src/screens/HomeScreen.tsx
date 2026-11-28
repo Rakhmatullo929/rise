@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
-import { Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatPhone } from '@rise/shared';
@@ -10,6 +10,7 @@ import { Glass } from '../components/Glass';
 import { Icon } from '../components/Icon';
 import { ProductCard } from '../components/ProductCard';
 import { Loading } from '../components/ui';
+import { FadeImage } from '../motion';
 import type { RootStack } from '../navigation/types';
 import { useSession } from '../session';
 import { colors, space, text } from '../theme';
@@ -50,7 +51,7 @@ export function HomeScreen() {
         {banner?.eyebrow ? <Text style={[text.caption, styles.eyebrow]}>{banner.eyebrow}</Text> : null}
         <Text style={text.display}>{banner?.title ?? dict.meta.title}</Text>
         {banner?.subtitle ? <Text style={[text.body, styles.lead]}>{banner.subtitle}</Text> : null}
-        {banner?.image ? <Image source={{ uri: banner.image }} style={styles.heroImage} resizeMode="contain" /> : null}
+        {banner?.image ? <FadeImage source={{ uri: banner.image }} style={styles.heroImage} resizeMode="contain" /> : null}
       </View>
 
       {config.data?.banner ? <Text style={styles.notice}>{config.data.banner}</Text> : null}

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
 
 import { formatPhone, type Locale } from "@rise/shared";
 
@@ -11,6 +10,7 @@ import { STORE_PHONE } from "@/components/site-header";
 import { getHome } from "@/lib/data";
 import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionaries";
 import { catalogHref, localizeLink, productHref } from "@/lib/urls";
+import { Reveal } from "@/components/reveal";
 
 const TILE_TONES = ["bg-sand", "bg-ink text-white", "bg-beige"];
 
@@ -137,9 +137,9 @@ export default async function HomePage() {
 
   return (
     <main>
-      <Suspense fallback={<HomeSkeleton />}>
+      <Reveal fallback={<HomeSkeleton />}>
         <HomeContent locale={locale} dict={dict} />
-      </Suspense>
+      </Reveal>
 
       <section className="mx-auto flex w-full max-w-[1360px] flex-wrap gap-x-12 gap-y-8 px-4 pt-24 sm:px-10">
         <div className="flex flex-[1_1_420px] flex-col gap-5">
