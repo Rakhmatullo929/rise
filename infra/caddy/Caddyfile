@@ -1,11 +1,21 @@
 # Входная точка сервера: HTTPS, затем маршрутизация.
-#   /api, /admin, /static → Django;  /img → imgproxy;  всё остальное → Next.js
+#   /api, /admin, /static → Django;  /media → фото товаров;  /img → imgproxy;  всё остальное → Next.js
 {
 	email {$ACME_EMAIL}
 }
 
 {$SITE_DOMAIN} {
 	encode zstd gzip
+
+	# Сброс кеша сайта вызывает только Django изнутри Docker.
+	handle /revalidate {
+		respond 404
+	}
+
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
 
 	@django path /api/* /admin/* /static/*
 	handle @django {

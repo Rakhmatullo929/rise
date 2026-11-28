@@ -17,8 +17,18 @@ x-backend: &backend
     DATABASE_URL: postgres://rise:${POSTGRES_PASSWORD}@db:5432/rise
     REDIS_URL: redis://redis:6379/0
     APP_VERSION: ${APP_VERSION:-0.1.0}
+    SITE_URL: https://${SITE_DOMAIN}
+    MEDIA_URL: https://${SITE_DOMAIN}/media/
+    S3_BUCKET: ${S3_BUCKET:-}
+    S3_ENDPOINT: ${S3_ENDPOINT:-}
+    S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+    S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    WEB_REVALIDATE_URL: http://web:3000/revalidate
+    WEB_REVALIDATE_SECRET: ${REVALIDATE_SECRET:?задайте REVALIDATE_SECRET}
     SENTRY_DSN: ${SENTRY_DSN:-}
     SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-staging}
+  volumes:
+    - media:/app/backend/media
   depends_on:
     db:
       condition: service_healthy
@@ -38,6 +48,7 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?задайте ACME_EMAIL}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -49,10 +60,13 @@ services:
       context: ..
       dockerfile: infra/docker/web.Dockerfile
       target: prod
+      args:
+        MEDIA_URL: https://${SITE_DOMAIN}/media/
     image: rise-web:latest
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://backend:8000
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET}
 
   backend:
     <<: *backend
@@ -110,6 +124,7 @@ services:
       IMGPROXY_ENFORCE_WEBP: "true"
 
 volumes:
+  media:
   db-data:
   redis-data:
   caddy-data:

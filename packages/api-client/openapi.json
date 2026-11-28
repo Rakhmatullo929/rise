@@ -6,6 +6,399 @@
         "description": "Единый REST API сайта и мобильного приложения Rise."
     },
     "paths": {
+        "/api/v1/catalog/categories": {
+            "get": {
+                "operationId": "catalog_categories",
+                "description": "Дерево опубликованных категорий: верхний уровень и подкатегории.",
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Category"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/filters": {
+            "get": {
+                "operationId": "catalog_filters",
+                "description": "Что можно выбрать в фильтрах для текущей категории или поиска: размеры, цвета, диапазон цен.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[-a-zA-Z0-9_]+$"
+                        },
+                        "description": "Адрес категории; включает подкатегории"
+                    },
+                    {
+                        "in": "query",
+                        "name": "color",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "Коды цветов через запятую: black,navy"
+                    },
+                    {
+                        "in": "query",
+                        "name": "in_stock",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "price_max",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "price_min",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        "description": "Поиск по названию и артикулу"
+                    },
+                    {
+                        "in": "query",
+                        "name": "size",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "Размеры через запятую: M,L"
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort",
+                        "schema": {
+                            "enum": [
+                                "new",
+                                "price_asc",
+                                "price_desc",
+                                "popular"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "По умолчанию: новинки, а при поиске — по совпадению\n\n* `new` - new\n* `price_asc` - price_asc\n* `price_desc` - price_desc\n* `popular` - popular"
+                    },
+                    {
+                        "in": "query",
+                        "name": "tryon",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "description": "Только с примеркой"
+                    }
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Facets"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/products": {
+            "get": {
+                "operationId": "catalog_products",
+                "description": "Каталог с фильтрами, поиском и сортировкой.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[-a-zA-Z0-9_]+$"
+                        },
+                        "description": "Адрес категории; включает подкатегории"
+                    },
+                    {
+                        "in": "query",
+                        "name": "color",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "Коды цветов через запятую: black,navy"
+                    },
+                    {
+                        "in": "query",
+                        "name": "in_stock",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "Number of results to return per page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "price_max",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "price_min",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        "description": "Поиск по названию и артикулу"
+                    },
+                    {
+                        "in": "query",
+                        "name": "size",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "Размеры через запятую: M,L"
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort",
+                        "schema": {
+                            "enum": [
+                                "new",
+                                "price_asc",
+                                "price_desc",
+                                "popular"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "По умолчанию: новинки, а при поиске — по совпадению\n\n* `new` - new\n* `price_asc` - price_asc\n* `price_desc` - price_desc\n* `popular` - popular"
+                    },
+                    {
+                        "in": "query",
+                        "name": "tryon",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "description": "Только с примеркой"
+                    }
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedProductCardList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/products/{slug}": {
+            "get": {
+                "operationId": "catalog_product",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/suggest": {
+            "get": {
+                "operationId": "catalog_suggest",
+                "description": "Подсказки в строке поиска: до 6 товаров и до 4 категорий.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Suggest"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/content/home": {
+            "get": {
+                "operationId": "content_home",
+                "description": "Всё для главной одним запросом: баннеры, категории, новинки, подборки.",
+                "tags": [
+                    "content"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Home"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/content/pages/{slug}": {
+            "get": {
+                "operationId": "content_page",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "content"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Page"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/health": {
             "get": {
                 "operationId": "health",
@@ -43,6 +436,209 @@
     },
     "components": {
         "schemas": {
+            "Banner": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "subtitle": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "eyebrow": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "link": {
+                        "type": "string",
+                        "title": "Ссылка",
+                        "description": "Например: /catalog/clothing",
+                        "maxLength": 200
+                    },
+                    "product": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProductCard"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "eyebrow",
+                    "id",
+                    "image",
+                    "product",
+                    "subtitle",
+                    "title"
+                ]
+            },
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
+            },
+            "CardColor": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "hex": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "hex",
+                    "name",
+                    "slug"
+                ]
+            },
+            "Category": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryLink"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "children",
+                    "name",
+                    "slug"
+                ]
+            },
+            "CategoryLink": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug"
+                ]
+            },
+            "Collection": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductCard"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "products",
+                    "slug"
+                ]
+            },
+            "Color": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Код",
+                        "description": "латиницей: black, navy, sand",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "hex": {
+                        "type": "string",
+                        "title": "Цвет образца",
+                        "description": "#121110",
+                        "maxLength": 7
+                    }
+                },
+                "required": [
+                    "hex",
+                    "name",
+                    "slug"
+                ]
+            },
+            "Facets": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "colors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Color"
+                        }
+                    },
+                    "price": {
+                        "$ref": "#/components/schemas/PriceRange"
+                    }
+                },
+                "required": [
+                    "colors",
+                    "count",
+                    "price",
+                    "sizes"
+                ]
+            },
             "Health": {
                 "type": "object",
                 "properties": {
@@ -85,6 +681,375 @@
                 "type": "string",
                 "description": "* `ok` - Всё работает\n* `degraded` - Есть сбой"
             },
+            "Home": {
+                "type": "object",
+                "properties": {
+                    "banners": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Banner"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Category"
+                        }
+                    },
+                    "new_arrivals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductCard"
+                        }
+                    },
+                    "collections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Collection"
+                        }
+                    }
+                },
+                "required": [
+                    "banners",
+                    "categories",
+                    "collections",
+                    "new_arrivals"
+                ]
+            },
+            "Page": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "body": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Изменено"
+                    }
+                },
+                "required": [
+                    "body",
+                    "slug",
+                    "title",
+                    "updated_at"
+                ]
+            },
+            "PaginatedProductCardList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductCard"
+                        }
+                    }
+                }
+            },
+            "PriceRange": {
+                "type": "object",
+                "properties": {
+                    "min": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "max": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "max",
+                    "min"
+                ]
+            },
+            "ProductCard": {
+                "type": "object",
+                "description": "Товар в сетке каталога, подборках и поиске.",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "description": "латиницей: denim-jacket",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "price": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "old_price": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "discount_percent": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "is_new": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "in_stock": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "tryon_enabled": {
+                        "type": "boolean",
+                        "title": "Доступна примерка"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "colors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CardColor"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "colors",
+                    "discount_percent",
+                    "image",
+                    "in_stock",
+                    "is_new",
+                    "name",
+                    "old_price",
+                    "price",
+                    "slug"
+                ]
+            },
+            "ProductColorDetail": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "hex": {
+                        "type": "string"
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "tryon_available": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "hex",
+                    "images",
+                    "name",
+                    "slug",
+                    "tryon_available"
+                ]
+            },
+            "ProductDetail": {
+                "type": "object",
+                "description": "Товар в сетке каталога, подборках и поиске.",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "title": "Адрес",
+                        "description": "латиницей: denim-jacket",
+                        "maxLength": 50,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "price": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "old_price": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "discount_percent": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "is_new": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "in_stock": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "tryon_enabled": {
+                        "type": "boolean",
+                        "title": "Доступна примерка"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "colors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductColorDetail"
+                        },
+                        "readOnly": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "composition": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "fit": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "care": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "season": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SeasonEnum"
+                            }
+                        ],
+                        "title": "Сезон"
+                    },
+                    "tryon_category": {
+                        "title": "Категория примерки",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TryonCategoryEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            }
+                        ]
+                    },
+                    "category": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryLink"
+                        },
+                        "readOnly": true
+                    },
+                    "sizes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "variants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Variant"
+                        },
+                        "readOnly": true
+                    },
+                    "size_chart": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SizeChart"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "related": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductCard"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "care",
+                    "category",
+                    "colors",
+                    "composition",
+                    "description",
+                    "discount_percent",
+                    "fit",
+                    "image",
+                    "in_stock",
+                    "is_new",
+                    "name",
+                    "old_price",
+                    "price",
+                    "related",
+                    "size_chart",
+                    "sizes",
+                    "slug",
+                    "variants"
+                ]
+            },
+            "SeasonEnum": {
+                "enum": [
+                    "all",
+                    "ss",
+                    "aw"
+                ],
+                "type": "string",
+                "description": "* `all` - Всесезонная\n* `ss` - Весна — лето\n* `aw` - Осень — зима"
+            },
             "ServiceStatusEnum": {
                 "enum": [
                     "ok",
@@ -92,6 +1057,158 @@
                 ],
                 "type": "string",
                 "description": "* `ok` - Работает\n* `error` - Недоступен"
+            },
+            "SizeChart": {
+                "type": "object",
+                "properties": {
+                    "columns": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "rows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SizeChartRow"
+                        }
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "columns",
+                    "note",
+                    "rows"
+                ]
+            },
+            "SizeChartRow": {
+                "type": "object",
+                "properties": {
+                    "size": {
+                        "type": "string"
+                    },
+                    "values": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "nullable": true
+                        }
+                    }
+                },
+                "required": [
+                    "size",
+                    "values"
+                ]
+            },
+            "StockLevelEnum": {
+                "enum": [
+                    "in_stock",
+                    "low",
+                    "out"
+                ],
+                "type": "string",
+                "description": "* `in_stock` - Есть\n* `low` - Осталось мало\n* `out` - Нет в наличии"
+            },
+            "Suggest": {
+                "type": "object",
+                "properties": {
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SuggestProduct"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryLink"
+                        }
+                    }
+                },
+                "required": [
+                    "categories",
+                    "products"
+                ]
+            },
+            "SuggestProduct": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "image",
+                    "name",
+                    "price",
+                    "slug"
+                ]
+            },
+            "TryonCategoryEnum": {
+                "enum": [
+                    "tops",
+                    "bottoms",
+                    "one-pieces"
+                ],
+                "type": "string",
+                "description": "* `tops` - Верх\n* `bottoms` - Низ\n* `one-pieces` - Цельная вещь"
+            },
+            "Variant": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "sku": {
+                        "type": "string",
+                        "title": "Артикул",
+                        "maxLength": 64
+                    },
+                    "color": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "old_price": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "stock_level": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StockLevelEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "color",
+                    "id",
+                    "old_price",
+                    "price",
+                    "size",
+                    "sku",
+                    "stock_level"
+                ]
             }
         }
     }

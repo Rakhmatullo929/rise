@@ -7,12 +7,109 @@
     "delivery": "Butun Oʻzbekiston boʻylab yetkazib berish",
     "hours": "Buxoro · har kuni 10:00–22:00"
   },
+  "nav": {
+    "catalog": "Katalog",
+    "all": "Barcha mahsulotlar",
+    "sale": "Chegirmalar",
+    "search": "Qidiruv",
+    "menu": "Boʻlimlar",
+    "language": "Til",
+    "home": "Bosh sahifa"
+  },
+  "search": {
+    "placeholder": "Mahsulot yoki artikul",
+    "title": "Qidiruv",
+    "resultsFor": "Soʻrov boʻyicha natijalar",
+    "empty": "Hech narsa topilmadi. Boshqa soʻz bilan urinib koʻring.",
+    "products": "Mahsulotlar",
+    "categories": "Toifalar",
+    "submit": "Qidirish"
+  },
   "home": {
     "eyebrow": "Yangi kolleksiya",
     "title": "Ortiqchasiz garderob",
     "lead": "Toza siluetlar, premium matolar, halol narxlar.",
-    "soon": "Internet-doʻkon tez orada ochiladi. Hozircha sizni Moʻminov koʻchasi, 20/1 dagi doʻkonimizda kutamiz.",
-    "status": "Xizmat holati"
+    "cta": "Katalogni koʻrish",
+    "categories": "Toifalar",
+    "allCatalog": "Butun katalog",
+    "newArrivals": "Yangi mahsulotlar",
+    "allNew": "Barcha yangiliklar",
+    "store": "Doʻkon",
+    "storeTitle": "Buxorodagi Rise doʻkoniga keling",
+    "address": "Manzil",
+    "addressValue": "Akademik Ibrohim Moʻminov koʻchasi, 20/1 — Yopiq bozor roʻparasida",
+    "hoursLabel": "Ish vaqti",
+    "hoursValue": "Har kuni 10:00–22:00",
+    "phoneLabel": "Telefon",
+    "call": "Qoʻngʻiroq qilish"
+  },
+  "catalog": {
+    "title": "Katalog",
+    "products": {
+      "one": "mahsulot",
+      "many": "mahsulot",
+      "few": "mahsulot"
+    },
+    "filters": "Filtrlar",
+    "size": "Oʻlcham",
+    "color": "Rang",
+    "price": "Narx",
+    "priceFrom": "dan",
+    "priceTo": "gacha",
+    "apply": "Qoʻllash",
+    "inStock": "Mavjud",
+    "reset": "Tozalash",
+    "sort": "Saralash",
+    "sortNew": "Avval yangilari",
+    "sortPriceAsc": "Avval arzonlari",
+    "sortPriceDesc": "Avval qimmatlari",
+    "sortPopular": "Ommabop",
+    "showMore": "Yana koʻrsatish",
+    "shown": "{total} tadan {shown} tasi koʻrsatildi",
+    "empty": "Bu shartlar boʻyicha hech narsa yoʻq. Filtrlarni oʻzgartiring.",
+    "loading": "Yuklanmoqda…"
+  },
+  "card": {
+    "new": "Yangi",
+    "outOfStock": "Mavjud emas"
+  },
+  "product": {
+    "color": "Rang",
+    "size": "Oʻlcham",
+    "chooseSize": "Oʻlchamni tanlang",
+    "sizeChart": "Oʻlchamlar jadvali",
+    "addToCart": "Savatga",
+    "cartSoon": "Savat keyingi yangilanishda paydo boʻladi. Hozircha telefon orqali buyurtma bering.",
+    "outOfStock": "Mavjud emas",
+    "lowStock": "Oz qoldi",
+    "description": "Tavsif",
+    "composition": "Tarkibi va parvarishi",
+    "fit": "Bichimi",
+    "related": "Oʻxshash mahsulotlar",
+    "deliveryAll": "Butun Oʻzbekiston boʻylab yetkazib berish",
+    "payment": "Onlayn karta orqali yoki qabul qilganda toʻlov",
+    "pickup": "Buxorodagi doʻkondan olib ketish",
+    "close": "Yopish",
+    "photo": "Rasm"
+  },
+  "footer": {
+    "about": "Erkaklar kiyimi, poyabzali va aksessuarlari. Buxoro, 2026-yildan.",
+    "customers": "Xaridorlarga",
+    "contacts": "Aloqa",
+    "delivery": "Yetkazib berish",
+    "payment": "Toʻlov",
+    "returns": "Qaytarish",
+    "offer": "Ommaviy oferta",
+    "privacy": "Maxfiylik siyosati"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "text": "Mahsulot sotuvdan olingan yoki manzil oʻzgargan boʻlishi mumkin.",
+    "back": "Katalogga"
+  },
+  "error": {
+    "title": "Yuklab boʻlmadi",
+    "text": "Bir daqiqadan soʻng sahifani yangilang."
   },
   "status": {
     "title": "Xizmat holati",

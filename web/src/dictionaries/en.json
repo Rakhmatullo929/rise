@@ -7,12 +7,109 @@
     "delivery": "Delivery across Uzbekistan",
     "hours": "Bukhara · daily 10:00–22:00"
   },
+  "nav": {
+    "catalog": "Catalog",
+    "all": "All products",
+    "sale": "Sale",
+    "search": "Search",
+    "menu": "Sections",
+    "language": "Language",
+    "home": "Home"
+  },
+  "search": {
+    "placeholder": "Find an item or SKU",
+    "title": "Search",
+    "resultsFor": "Results for",
+    "empty": "Nothing found. Try another word.",
+    "products": "Products",
+    "categories": "Categories",
+    "submit": "Search"
+  },
   "home": {
     "eyebrow": "New collection",
     "title": "A wardrobe without excess",
     "lead": "Clean silhouettes, premium fabrics, honest prices.",
-    "soon": "The online store opens soon. Until then, visit us at 20/1 Muminov St.",
-    "status": "Service status"
+    "cta": "Shop the catalog",
+    "categories": "Categories",
+    "allCatalog": "Full catalog",
+    "newArrivals": "New arrivals",
+    "allNew": "All new arrivals",
+    "store": "Store",
+    "storeTitle": "Visit Rise in Bukhara",
+    "address": "Address",
+    "addressValue": "20/1 Akademik Ibragim Muminov St., opposite the Covered Market",
+    "hoursLabel": "Hours",
+    "hoursValue": "Daily 10:00–22:00",
+    "phoneLabel": "Phone",
+    "call": "Call"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "products": {
+      "one": "item",
+      "many": "items",
+      "few": "items"
+    },
+    "filters": "Filters",
+    "size": "Size",
+    "color": "Color",
+    "price": "Price",
+    "priceFrom": "from",
+    "priceTo": "to",
+    "apply": "Apply",
+    "inStock": "In stock",
+    "reset": "Reset",
+    "sort": "Sort",
+    "sortNew": "Newest first",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortPopular": "Popular",
+    "showMore": "Show more",
+    "shown": "Showing {shown} of {total}",
+    "empty": "Nothing matches these filters. Try changing them.",
+    "loading": "Loading…"
+  },
+  "card": {
+    "new": "New",
+    "outOfStock": "Out of stock"
+  },
+  "product": {
+    "color": "Color",
+    "size": "Size",
+    "chooseSize": "Choose a size",
+    "sizeChart": "Size chart",
+    "addToCart": "Add to cart",
+    "cartSoon": "The cart arrives in the next update. For now, order by phone.",
+    "outOfStock": "Out of stock",
+    "lowStock": "Only a few left",
+    "description": "Description",
+    "composition": "Composition and care",
+    "fit": "Fit",
+    "related": "You may also like",
+    "deliveryAll": "Delivery across Uzbekistan",
+    "payment": "Pay by card online or on delivery",
+    "pickup": "Pickup at our Bukhara store",
+    "close": "Close",
+    "photo": "Photo"
+  },
+  "footer": {
+    "about": "Men's clothing, shoes and accessories. Bukhara, since 2026.",
+    "customers": "Customer care",
+    "contacts": "Contacts",
+    "delivery": "Delivery",
+    "payment": "Payment",
+    "returns": "Returns",
+    "offer": "Public offer",
+    "privacy": "Privacy policy"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The item may be sold out or the address has changed.",
+    "back": "Back to catalog"
+  },
+  "error": {
+    "title": "Couldn't load",
+    "text": "Please refresh the page in a minute."
   },
   "status": {
     "title": "Service status",

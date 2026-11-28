@@ -1,9 +1,13 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 api_v1 = [
     path("", include("apps.core.urls")),
+    path("", include("apps.catalog.urls")),
+    path("", include("apps.content.urls")),
     path("schema", SpectacularAPIView.as_view(), name="schema"),
     path("docs", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
 ]
@@ -12,6 +16,9 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static("/media/", document_root=settings.MEDIA_ROOT)
 
 admin.site.site_header = "Rise — управление магазином"
 admin.site.site_title = "Rise"

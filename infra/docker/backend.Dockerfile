@@ -27,6 +27,7 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 RUN DJANGO_SECRET_KEY=collectstatic DATABASE_URL=sqlite:////tmp/build.db REDIS_URL=redis://localhost:6379/0 \
     python manage.py collectstatic --noinput \
  && useradd --system --uid 10001 --home /app rise \
+ && mkdir -p /app/backend/media \
  && chown -R rise /app
 USER rise
 EXPOSE 8000

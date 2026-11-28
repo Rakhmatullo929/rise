@@ -15,6 +15,10 @@ dependencies = [
     "gunicorn>=23",
     "whitenoise>=6.9",
     "python-json-logger>=3.3",
+    "pillow>=11",
+    "openpyxl>=3.1",
+    "django-storages[s3]>=1.14",
+    "httpx>=0.28",
 ]
 
 [dependency-groups]
@@ -28,7 +32,7 @@ dev = [
 package = false
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py313"
 extend-exclude = ["**/migrations/*"]
 

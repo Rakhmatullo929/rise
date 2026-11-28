@@ -22,3 +22,4 @@ infra/.env
 
 # Результаты бейк-оффа содержат фото людей
 tools/tryon-bakeoff/out/
+media/

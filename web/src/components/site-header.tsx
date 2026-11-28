@@ -1,10 +1,38 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { formatPhone, LOCALE_LABELS, LOCALES } from "@rise/shared";
+import { formatPhone, type Locale } from "@rise/shared";
 
-import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { LanguageSwitcher, LanguageSwitcherFallback } from "@/components/language-switcher";
+import { SearchBox } from "@/components/search-box";
+import { getCategories } from "@/lib/data";
+import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionaries";
+import { catalogHref } from "@/lib/urls";
 
-const STORE_PHONE = "+998509008858";
+export const STORE_PHONE = "+998509008858";
+
+async function CategoryNav({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  await connection();
+  let categories: Awaited<ReturnType<typeof getCategories>> = [];
+  try {
+    categories = await getCategories(locale);
+  } catch {
+    // Без API в шапке остаётся ссылка на весь каталог.
+  }
+  return (
+    <>
+      <Link href={catalogHref(locale)} className="hover:underline">
+        {dict.nav.catalog}
+      </Link>
+      {categories.map((category) => (
+        <Link key={category.slug} href={catalogHref(locale, category.slug)} className="hover:underline">
+          {category.name}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 export async function SiteHeader() {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
@@ -13,39 +41,52 @@ export async function SiteHeader() {
     <header>
       <div className="bg-ink text-white">
         <div className="mx-auto flex min-h-11 max-w-[1360px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 text-xs sm:px-10">
-          <span>{dict.topBar.delivery}</span>
+          <span className="hidden sm:inline">{dict.topBar.delivery}</span>
           <span className="text-on-ink-muted">
             {dict.topBar.hours} ·{" "}
-            <a href={`tel:${STORE_PHONE}`} className="text-white">
+            <a href={`tel:${STORE_PHONE}`} className="text-white underline underline-offset-2">
               {formatPhone(STORE_PHONE)}
             </a>
           </span>
-          <nav aria-label="Язык" className="flex gap-1 font-medium">
-            {LOCALES.map((item) => (
-              <Link
-                key={item}
-                href={`/${item}`}
-                hrefLang={item}
-                aria-current={item === locale ? "true" : undefined}
-                className={`inline-flex min-h-11 min-w-11 items-center justify-center ${
-                  item === locale ? "text-white" : "text-on-ink-muted hover:text-white"
-                }`}
-              >
-                {LOCALE_LABELS[item]}
-              </Link>
-            ))}
-          </nav>
+          <Suspense fallback={<LanguageSwitcherFallback locale={locale} />}>
+            <LanguageSwitcher locale={locale} label={dict.nav.language} />
+          </Suspense>
         </div>
       </div>
       <div className="border-b border-line">
-        <div className="mx-auto flex min-h-19 max-w-[1360px] items-center justify-center px-4 sm:px-10">
+        <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-10 lg:grid-cols-[1fr_auto_1fr]">
+          <nav
+            aria-label={dict.nav.menu}
+            className="order-3 flex flex-wrap gap-x-7 gap-y-2 text-sm font-medium lg:order-none"
+          >
+            <Suspense
+              fallback={
+                <Link href={catalogHref(locale)} className="hover:underline">
+                  {dict.nav.catalog}
+                </Link>
+              }
+            >
+              <CategoryNav locale={locale} dict={dict} />
+            </Suspense>
+          </nav>
           <Link
             href={`/${locale}`}
             aria-label="Rise — на главную"
-            className="pl-[0.22em] text-[28px] leading-none font-bold tracking-[0.22em]"
+            className="justify-self-start pl-[0.22em] text-[28px] leading-none font-bold tracking-[0.22em] lg:justify-self-center"
           >
             RISE
           </Link>
+          <div className="w-full min-w-0 lg:max-w-sm lg:justify-self-end">
+            <SearchBox
+              locale={locale}
+              labels={{
+                placeholder: dict.search.placeholder,
+                products: dict.search.products,
+                categories: dict.search.categories,
+                submit: dict.search.submit,
+              }}
+            />
+          </div>
         </div>
       </div>
     </header>

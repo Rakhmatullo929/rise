@@ -4,6 +4,123 @@
  */
 
 export interface paths {
+    "/api/v1/catalog/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Дерево опубликованных категорий: верхний уровень и подкатегории. */
+        get: operations["catalog_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Что можно выбрать в фильтрах для текущей категории или поиска: размеры, цвета, диапазон цен. */
+        get: operations["catalog_filters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Каталог с фильтрами, поиском и сортировкой. */
+        get: operations["catalog_products"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_product"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Подсказки в строке поиска: до 6 товаров и до 4 категорий. */
+        get: operations["catalog_suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Всё для главной одним запросом: баннеры, категории, новинки, подборки. */
+        get: operations["content_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["content_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -25,6 +142,62 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Banner: {
+            readonly id: number;
+            readonly title: string;
+            readonly subtitle: string;
+            readonly eyebrow: string;
+            readonly image: string | null;
+            /**
+             * Ссылка
+             * @description Например: /catalog/clothing
+             */
+            link?: string;
+            readonly product: components["schemas"]["ProductCard"] | null;
+        };
+        /** @enum {unknown} */
+        BlankEnum: "";
+        CardColor: {
+            slug: string;
+            readonly name: string;
+            hex: string;
+        };
+        Category: {
+            /** Адрес */
+            slug: string;
+            readonly name: string;
+            readonly children: components["schemas"]["CategoryLink"][];
+        };
+        CategoryLink: {
+            /** Адрес */
+            slug: string;
+            readonly name: string;
+        };
+        Collection: {
+            /** Адрес */
+            slug: string;
+            readonly name: string;
+            readonly products: components["schemas"]["ProductCard"][];
+        };
+        Color: {
+            /**
+             * Код
+             * @description латиницей: black, navy, sand
+             */
+            slug: string;
+            readonly name: string;
+            /**
+             * Цвет образца
+             * @description #121110
+             */
+            hex: string;
+        };
+        Facets: {
+            count: number;
+            sizes: string[];
+            colors: components["schemas"]["Color"][];
+            price: components["schemas"]["PriceRange"];
+        };
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
             version: string;
@@ -40,12 +213,154 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "degraded";
+        Home: {
+            banners: components["schemas"]["Banner"][];
+            categories: components["schemas"]["Category"][];
+            new_arrivals: components["schemas"]["ProductCard"][];
+            collections: components["schemas"]["Collection"][];
+        };
+        Page: {
+            /** Адрес */
+            slug: string;
+            readonly title: string;
+            readonly body: string;
+            /**
+             * Изменено
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        PaginatedProductCardList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProductCard"][];
+        };
+        PriceRange: {
+            min: number | null;
+            max: number | null;
+        };
+        /** @description Товар в сетке каталога, подборках и поиске. */
+        ProductCard: {
+            /**
+             * Адрес
+             * @description латиницей: denim-jacket
+             */
+            slug: string;
+            readonly name: string;
+            readonly price: number;
+            readonly old_price: number | null;
+            readonly discount_percent: number | null;
+            readonly is_new: boolean;
+            readonly in_stock: boolean;
+            /** Доступна примерка */
+            tryon_enabled?: boolean;
+            readonly image: string | null;
+            readonly colors: components["schemas"]["CardColor"][];
+        };
+        ProductColorDetail: {
+            slug: string;
+            readonly name: string;
+            hex: string;
+            readonly images: string[];
+            readonly tryon_available: boolean;
+        };
+        /** @description Товар в сетке каталога, подборках и поиске. */
+        ProductDetail: {
+            /**
+             * Адрес
+             * @description латиницей: denim-jacket
+             */
+            slug: string;
+            readonly name: string;
+            readonly price: number;
+            readonly old_price: number | null;
+            readonly discount_percent: number | null;
+            readonly is_new: boolean;
+            readonly in_stock: boolean;
+            /** Доступна примерка */
+            tryon_enabled?: boolean;
+            readonly image: string | null;
+            readonly colors: components["schemas"]["ProductColorDetail"][];
+            readonly description: string;
+            readonly composition: string;
+            readonly fit: string;
+            readonly care: string;
+            /** Сезон */
+            season?: components["schemas"]["SeasonEnum"];
+            /** Категория примерки */
+            tryon_category?: components["schemas"]["TryonCategoryEnum"] | components["schemas"]["BlankEnum"];
+            readonly category: components["schemas"]["CategoryLink"][];
+            readonly sizes: string[];
+            readonly variants: components["schemas"]["Variant"][];
+            readonly size_chart: components["schemas"]["SizeChart"] | null;
+            readonly related: components["schemas"]["ProductCard"][];
+        };
+        /**
+         * @description * `all` - Всесезонная
+         *     * `ss` - Весна — лето
+         *     * `aw` - Осень — зима
+         * @enum {string}
+         */
+        SeasonEnum: "all" | "ss" | "aw";
         /**
          * @description * `ok` - Работает
          *     * `error` - Недоступен
          * @enum {string}
          */
         ServiceStatusEnum: "ok" | "error";
+        SizeChart: {
+            columns: string[];
+            rows: components["schemas"]["SizeChartRow"][];
+            note: string;
+        };
+        SizeChartRow: {
+            size: string;
+            values: (string | null)[];
+        };
+        /**
+         * @description * `in_stock` - Есть
+         *     * `low` - Осталось мало
+         *     * `out` - Нет в наличии
+         * @enum {string}
+         */
+        StockLevelEnum: "in_stock" | "low" | "out";
+        Suggest: {
+            products: components["schemas"]["SuggestProduct"][];
+            categories: components["schemas"]["CategoryLink"][];
+        };
+        SuggestProduct: {
+            slug: string;
+            name: string;
+            price: number;
+            image: string | null;
+        };
+        /**
+         * @description * `tops` - Верх
+         *     * `bottoms` - Низ
+         *     * `one-pieces` - Цельная вещь
+         * @enum {string}
+         */
+        TryonCategoryEnum: "tops" | "bottoms" | "one-pieces";
+        Variant: {
+            readonly id: number;
+            /** Артикул */
+            sku: string;
+            color: string;
+            size: string | null;
+            price: number;
+            old_price: number | null;
+            readonly stock_level: components["schemas"]["StockLevelEnum"];
+        };
     };
     responses: never;
     parameters: never;
@@ -55,6 +370,195 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    catalog_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    catalog_filters: {
+        parameters: {
+            query?: {
+                /** @description Адрес категории; включает подкатегории */
+                category?: string;
+                /** @description Коды цветов через запятую: black,navy */
+                color?: string;
+                in_stock?: boolean;
+                price_max?: number;
+                price_min?: number;
+                /** @description Поиск по названию и артикулу */
+                q?: string;
+                /** @description Размеры через запятую: M,L */
+                size?: string;
+                /**
+                 * @description По умолчанию: новинки, а при поиске — по совпадению
+                 *
+                 *     * `new` - new
+                 *     * `price_asc` - price_asc
+                 *     * `price_desc` - price_desc
+                 *     * `popular` - popular
+                 */
+                sort?: "new" | "price_asc" | "price_desc" | "popular";
+                /** @description Только с примеркой */
+                tryon?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Facets"];
+                };
+            };
+        };
+    };
+    catalog_products: {
+        parameters: {
+            query?: {
+                /** @description Адрес категории; включает подкатегории */
+                category?: string;
+                /** @description Коды цветов через запятую: black,navy */
+                color?: string;
+                in_stock?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                price_max?: number;
+                price_min?: number;
+                /** @description Поиск по названию и артикулу */
+                q?: string;
+                /** @description Размеры через запятую: M,L */
+                size?: string;
+                /**
+                 * @description По умолчанию: новинки, а при поиске — по совпадению
+                 *
+                 *     * `new` - new
+                 *     * `price_asc` - price_asc
+                 *     * `price_desc` - price_desc
+                 *     * `popular` - popular
+                 */
+                sort?: "new" | "price_asc" | "price_desc" | "popular";
+                /** @description Только с примеркой */
+                tryon?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductCardList"];
+                };
+            };
+        };
+    };
+    catalog_product: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+        };
+    };
+    catalog_suggest: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggest"];
+                };
+            };
+        };
+    };
+    content_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Home"];
+                };
+            };
+        };
+    };
+    content_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page"];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;

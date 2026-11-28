@@ -19,6 +19,9 @@ EXPOSE 3000
 CMD ["npx", "next", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
 
 FROM deps AS build
+# Адрес фото товаров: next/image разрешает загрузку только с него.
+ARG MEDIA_URL=http://localhost:8000/media/
+ENV MEDIA_URL=$MEDIA_URL
 COPY packages packages
 COPY web web
 RUN npm run build -w @rise/web

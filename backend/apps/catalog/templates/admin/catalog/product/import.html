@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Разделы</a> ›
+  <a href="{% url 'admin:catalog_product_changelist' %}">Товары</a> › Импорт
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Одна строка — один вариант: цвет × размер. Если хоть в одной строке ошибка, ничего не загрузится.</p>
+  <p>Колонки: <code>product</code>, <code>category</code>, <code>name_ru</code>, <code>name_uz</code>, <code>name_en</code>,
+     <code>price</code>, <code>old_price</code>, <code>color</code>, <code>size</code>, <code>sku</code>, <code>stock</code>,
+     <code>variant_price</code>. Обязательны <code>product</code>, <code>color</code>, <code>sku</code>; для нового товара —
+     ещё <code>category</code>, <code>name_ru</code> и <code>price</code>.</p>
+
+  {% if file_error %}<p class="errornote">{{ file_error }}</p>{% endif %}
+
+  {% if report and report.errors %}
+    <p class="errornote">Ничего не загружено. Исправьте строки и загрузите файл снова.</p>
+    <table>
+      <thead><tr><th>Строка</th><th>Ошибка</th></tr></thead>
+      <tbody>
+        {% for error in report.errors %}<tr><td>{{ error.row }}</td><td>{{ error.message }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" style="margin-top:24px">
+    {% csrf_token %}
+    <input type="file" name="file" accept=".csv,.xlsx" required>
+    <input type="submit" value="Загрузить" class="default">
+  </form>
+</div>
+{% endblock %}

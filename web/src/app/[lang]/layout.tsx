@@ -3,6 +3,7 @@ import { Onest } from "next/font/google";
 
 import { LOCALES } from "@rise/shared";
 
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 
@@ -29,7 +30,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={locale} className={`${onest.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <SiteHeader />
-        {children}
+        <div className="flex flex-1 flex-col">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );
