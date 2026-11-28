@@ -333,6 +333,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Расчёт заказа по корзине: товары, скидка по промокоду, доставка, итог. Ничего не сохраняет. */
+        post: operations["checkout_quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/home": {
         parameters: {
             query?: never;
@@ -459,6 +476,105 @@ export interface paths {
         put?: never;
         /** @description Для вошедших через Google или Telegram: подтвердить телефон перед первым заказом. */
         post: operations["me_phone_request_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders_list"];
+        put?: never;
+        post: operations["orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Заказ покупателя. Пока заказ ждёт оплаты, каждый просмотр (не чаще раза в 3 секунды) сверяет оплату. */
+        get: operations["orders_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orders_pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{number}/repeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Кладёт в корзину то, что из заказа есть в наличии. */
+        post: operations["orders_repeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/atmos/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Уведомление Atmos об оплате. Это только сигнал: статус проверяется запросом к Atmos. */
+        post: operations["payments_atmos_callback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -647,6 +763,31 @@ export interface components {
              */
             hex: string;
         };
+        /**
+         * @description * `courier` - Доставка по адресу
+         *     * `pickup` - Самовывоз
+         * @enum {string}
+         */
+        DeliveryKindEnum: "courier" | "pickup";
+        DeliveryOption: {
+            code: string;
+            kind: components["schemas"]["DeliveryKindEnum"];
+            name: string;
+            eta: string;
+            /** @description null — цена зависит от региона */
+            price: number | null;
+            free_from: number | null;
+            zones: components["schemas"]["Zone"][];
+        };
+        /**
+         * @description * `not_found` - Такого промокода нет.
+         *     * `expired` - Срок действия промокода истёк.
+         *     * `min_subtotal` - Сумма заказа меньше минимальной для этого промокода.
+         *     * `used_up` - Промокод больше не действует.
+         *     * `already_used` - Вы уже использовали этот промокод.
+         * @enum {string}
+         */
+        ErrorEnum: "not_found" | "expired" | "min_subtotal" | "used_up" | "already_used";
         Facets: {
             count: number;
             sizes: string[];
@@ -696,6 +837,135 @@ export interface components {
          * @enum {string}
          */
         NoticesEnum: "price_up" | "price_down" | "quantity_reduced" | "unavailable";
+        /** @enum {unknown} */
+        NullEnum: null;
+        OrderCreateRequest: {
+            delivery_method: string;
+            delivery_zone?: number | null;
+            promo_code?: string;
+            payment_method: components["schemas"]["PaymentMethodEnum"];
+            contact_name: string;
+            /** @description Пусто — телефон аккаунта */
+            phone?: string;
+            city?: string;
+            street?: string;
+            house?: string;
+            apartment?: string;
+            landmark?: string;
+            comment?: string;
+            /** @description Итог, который видел покупатель. Если он изменился — ответ 409. */
+            expected_total?: number;
+        };
+        OrderCreated: {
+            order: components["schemas"]["OrderDetail"];
+            /**
+             * Format: uri
+             * @description Куда отправить покупателя для оплаты картой
+             */
+            payment_url: string | null;
+        };
+        OrderDelivery: {
+            kind: components["schemas"]["DeliveryKindEnum"];
+            name: string;
+            zone: string | null;
+            address: string;
+            landmark: string;
+        };
+        OrderDetail: {
+            /** Номер */
+            readonly number: string;
+            /** Статус */
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            /** Оплата */
+            readonly payment_method: components["schemas"]["PaymentMethodEnum"];
+            /** Итого, сум */
+            readonly total: number;
+            /**
+             * Создан
+             * Format: date-time
+             */
+            readonly created_at: string;
+            readonly items_count: number;
+            readonly images: string[];
+            /** Имя */
+            readonly contact_name: string;
+            /** Телефон */
+            readonly phone: string;
+            /** Комментарий */
+            readonly comment: string;
+            /** Товары, сум */
+            readonly subtotal: number;
+            /** Скидка, сум */
+            readonly discount: number;
+            readonly promo_code: string | null;
+            /** Доставка, сум */
+            readonly delivery_price: number;
+            /** Оплачено, сум */
+            readonly paid_amount: number;
+            /** Возвращено, сум */
+            readonly refunded_amount: number;
+            readonly items: components["schemas"]["OrderItem"][];
+            readonly delivery: components["schemas"]["OrderDelivery"];
+            readonly history: components["schemas"]["OrderHistory"][];
+            readonly can_pay: boolean;
+            readonly can_cancel: boolean;
+        };
+        OrderHistory: {
+            status: components["schemas"]["OrderStatusEnum"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        OrderItem: {
+            readonly id: number;
+            /** Вариант */
+            readonly variant_id: number | null;
+            readonly product_slug: string;
+            /** Товар */
+            readonly name: string;
+            readonly image: string | null;
+            /** Артикул */
+            readonly sku: string;
+            /** Цвет */
+            readonly color: string;
+            /** Размер */
+            readonly size: string;
+            /** Цена, сум */
+            readonly price: number;
+            /** Количество */
+            readonly quantity: number;
+            /** Возвращено, шт. */
+            readonly refunded_quantity: number;
+            readonly line_total: number;
+        };
+        OrderList: {
+            /** Номер */
+            readonly number: string;
+            /** Статус */
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            /** Оплата */
+            readonly payment_method: components["schemas"]["PaymentMethodEnum"];
+            /** Итого, сум */
+            readonly total: number;
+            /**
+             * Создан
+             * Format: date-time
+             */
+            readonly created_at: string;
+            readonly items_count: number;
+            readonly images: string[];
+        };
+        /**
+         * @description * `created` - Создан
+         *     * `awaiting_payment` - Ожидает оплаты
+         *     * `paid` - Оплачен
+         *     * `assembling` - Собирается
+         *     * `shipped` - Отправлен
+         *     * `delivered` - Доставлен
+         *     * `cancelled` - Отменён
+         *     * `returned` - Возвращён
+         * @enum {string}
+         */
+        OrderStatusEnum: "created" | "awaiting_payment" | "paid" | "assembling" | "shipped" | "delivered" | "cancelled" | "returned";
         Page: {
             /** Адрес */
             slug: string;
@@ -706,6 +976,21 @@ export interface components {
              * Format: date-time
              */
             readonly updated_at: string;
+        };
+        PaginatedOrderListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OrderList"][];
         };
         PaginatedProductCardList: {
             /** @example 123 */
@@ -758,6 +1043,20 @@ export interface components {
             email?: string;
             language?: components["schemas"]["LanguageEnum"];
         };
+        PaymentCallbackAnswer: {
+            status: number;
+            message: string;
+        };
+        PaymentLink: {
+            /** Format: uri */
+            payment_url: string;
+        };
+        /**
+         * @description * `online` - Картой онлайн (Atmos)
+         *     * `cash` - При получении
+         * @enum {string}
+         */
+        PaymentMethodEnum: "online" | "cash";
         PhoneRequestRequest: {
             phone: string;
         };
@@ -821,10 +1120,44 @@ export interface components {
             readonly size_chart: components["schemas"]["SizeChart"] | null;
             readonly related: components["schemas"]["ProductCard"][];
         };
+        PromoStatus: {
+            code: string;
+            applied: boolean;
+            error: (components["schemas"]["ErrorEnum"] | components["schemas"]["NullEnum"]) | null;
+            message: string;
+        };
         Providers: {
             google_client_id: string | null;
             /** @description Имя бота для Telegram Login */
             telegram_bot: string | null;
+        };
+        Quote: {
+            items: components["schemas"]["QuoteItem"][];
+            /** @description Позиции корзины, которых нет в наличии: в заказ не войдут */
+            unavailable_count: number;
+            subtotal: number;
+            discount: number;
+            delivery_price: number;
+            total: number;
+            promo: components["schemas"]["PromoStatus"] | null;
+            delivery_methods: components["schemas"]["DeliveryOption"][];
+            phone_verified: boolean;
+        };
+        QuoteItem: {
+            variant_id: number;
+            product_slug: string;
+            name: string;
+            image: string | null;
+            color: string;
+            size: string | null;
+            price: number;
+            quantity: number;
+            line_total: number;
+        };
+        QuoteRequestRequest: {
+            delivery_method?: string;
+            delivery_zone?: number | null;
+            promo_code?: string;
         };
         RefreshRequest: {
             /** @description Для приложения. Сайт передаёт cookie. */
@@ -834,6 +1167,12 @@ export interface components {
             token: string;
             password: string;
             first_name?: string;
+        };
+        RepeatResult: {
+            /** @description Сколько позиций добавлено в корзину */
+            added: number;
+            /** @description Сколько позиций нет в наличии */
+            skipped: number;
         };
         /**
          * @description * `all` - Всесезонная
@@ -922,6 +1261,12 @@ export interface components {
         WishlistAddRequest: {
             /** @description Адрес товара */
             product: string;
+        };
+        Zone: {
+            id: number;
+            name: string;
+            /** @description Цена для текущей суммы заказа (0 — бесплатно) */
+            price: number;
         };
     };
     responses: never;
@@ -1465,6 +1810,31 @@ export interface operations {
             };
         };
     };
+    checkout_quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["QuoteRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuoteRequestRequest"];
+                "multipart/form-data": components["schemas"]["QuoteRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+        };
+    };
     content_home: {
         parameters: {
             query?: never;
@@ -1783,6 +2153,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
+    orders_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrderListList"];
+                };
+            };
+        };
+    };
+    orders_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID, один на попытку оформления. Повтор с тем же ключом вернёт уже созданный заказ. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderCreateRequest"];
+                "multipart/form-data": components["schemas"]["OrderCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCreated"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCreated"];
+                };
+            };
+        };
+    };
+    orders_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    orders_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    orders_pay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+        };
+    };
+    orders_repeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepeatResult"];
+                };
+            };
+        };
+    };
+    payments_atmos_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentCallbackAnswer"];
                 };
             };
         };

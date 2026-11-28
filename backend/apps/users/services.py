@@ -17,7 +17,7 @@ from apps.wishlist.models import WishlistItem
 from apps.wishlist.services import merge_guest_wishlist
 
 from .authentication import ACCESS_COOKIE, REFRESH_COOKIE, is_web_client
-from .exceptions import RateLimited
+from .exceptions import ActiveOrders, RateLimited
 from .models import SocialAccount, User
 from .social import SocialProfile
 
@@ -158,7 +158,19 @@ def merge_users(source: User, target: User) -> None:
 
 
 def anonymize(user: User) -> None:
-    """Удаление аккаунта: персональные данные стираются, запись остаётся для истории заказов."""
+    """Удаление аккаунта: персональные данные стираются, запись остаётся для истории заказов.
+
+    Пока есть заказ в работе, удалить нельзя: курьеру нужны имя, телефон и адрес.
+    В завершённых заказах контакты и адрес стираются; суммы и состав остаются для учёта.
+    """
+    from apps.orders.models import Order
+
+    closed = (Order.Status.DELIVERED, Order.Status.CANCELLED, Order.Status.RETURNED)
+    if Order.objects.filter(user=user).exclude(status__in=closed).exists():
+        raise ActiveOrders()
+    Order.objects.filter(user=user).update(
+        contact_name="", phone="", city="", street="", house="", apartment="", landmark="", comment=""
+    )
     user.phone = None
     user.phone_verified_at = None
     user.email = ""

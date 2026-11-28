@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Лист сборки {{ order.number }}</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; color: #000; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; vertical-align: top; }
+    .check { width: 32px; }
+    .muted { color: #555; }
+    @media print { button { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <button onclick="window.print()">Печать</button>
+  <h1>Заказ {{ order.number }}</h1>
+  <div class="muted">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_payment_method_display }} · {{ order.get_status_display }}</div>
+  <p><b>{{ order.contact_name }}</b>, {{ order.phone }}<br>
+    {{ order.delivery_method }}{% if order.delivery_zone %} — {{ order.delivery_zone.name_ru }}{% endif %}<br>
+    {% if order.address_line %}{{ order.address_line }}{% endif %}{% if order.landmark %}<br>Ориентир: {{ order.landmark }}{% endif %}
+    {% if order.comment %}<br>Комментарий: {{ order.comment }}{% endif %}</p>
+  <table>
+    <thead><tr><th class="check">✓</th><th>Артикул</th><th>Товар</th><th>Цвет</th><th>Размер</th><th>Шт.</th><th>Цена</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr><td></td><td>{{ item.sku }}</td><td>{{ item.name }}</td><td>{{ item.color }}</td><td>{{ item.size|default:"—" }}</td><td>{{ item.quantity }}</td><td>{{ item.price }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Товары: {{ order.subtotal }} сум{% if order.discount %} · скидка −{{ order.discount }}{% endif %} · доставка {{ order.delivery_price }} ·
+    <b>итого {{ order.total }} сум</b>{% if order.payment_method == "cash" %} — получить с покупателя{% else %} — оплачено картой{% endif %}</p>
+</body>
+</html>

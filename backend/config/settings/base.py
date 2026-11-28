@@ -38,6 +38,10 @@ INSTALLED_APPS = [
     "apps.content",
     "apps.cart",
     "apps.wishlist",
+    "apps.delivery",
+    "apps.promo",
+    "apps.orders",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -131,6 +135,8 @@ if S3_BUCKET:
 
 # Сайт: адрес для сброса кеша страниц и ссылки «открыть на сайте» из админки.
 SITE_URL = env("SITE_URL", default="http://localhost:3000")
+# Адрес API для браузера: тестовая страница оплаты. На сервере API живёт на том же домене, что и сайт.
+API_PUBLIC_URL = env("API_PUBLIC_URL", default=SITE_URL)
 WEB_REVALIDATE_URL = env("WEB_REVALIDATE_URL", default="")
 WEB_REVALIDATE_SECRET = env("WEB_REVALIDATE_SECRET", default="")
 
@@ -172,6 +178,24 @@ GOOGLE_CLIENT_IDS = env.list("GOOGLE_CLIENT_IDS", default=[])
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
 TELEGRAM_BOT_NAME = env("TELEGRAM_BOT_NAME", default="")
 
+# Оплата: fake — тестовая страница вместо банка (разработка), atmos — настоящая оплата.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="fake")
+ATMOS_API_BASE = env("ATMOS_API_BASE", default="https://apigw.atmos.uz")
+ATMOS_CHECKOUT_URL = env("ATMOS_CHECKOUT_URL", default="https://checkout.pays.uz/invoice/get")
+ATMOS_CONSUMER_KEY = env("ATMOS_CONSUMER_KEY", default="")
+ATMOS_CONSUMER_SECRET = env("ATMOS_CONSUMER_SECRET", default="")
+ATMOS_STORE_ID = env("ATMOS_STORE_ID", default="")
+ATMOS_TERMINAL_ID = env("ATMOS_TERMINAL_ID", default="")
+ATMOS_API_KEY = env("ATMOS_API_KEY", default="")
+# ИКПУ услуги доставки для чека. Пусто — стоимость доставки добавляется к последней позиции чека.
+ATMOS_DELIVERY_IKPU = env("ATMOS_DELIVERY_IKPU", default="")
+# Уведомления Atmos принимаются только с этих адресов. Пусто — без проверки адреса.
+ATMOS_CALLBACK_NETWORKS = env.list("ATMOS_CALLBACK_NETWORKS", default=["92.63.207.0/24"])
+# Сколько ждём оплату онлайн, прежде чем отменить заказ и вернуть товар на склад.
+ORDER_PAYMENT_TIMEOUT_MINUTES = env.int("ORDER_PAYMENT_TIMEOUT_MINUTES", default=30)
+# Уведомление о новых заказах в Telegram: бот и чат операторов. Пусто — не отправляем.
+TELEGRAM_ORDERS_CHAT_ID = env("TELEGRAM_ORDERS_CHAT_ID", default="")
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Rise API",
     "DESCRIPTION": "Единый REST API сайта и мобильного приложения Rise.",
@@ -182,6 +206,9 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "HealthStatusEnum": "apps.core.serializers.HealthStatus",
         "ServiceStatusEnum": "apps.core.serializers.ServiceStatus",
+        "OrderStatusEnum": "apps.orders.models.Order.Status",
+        "PaymentMethodEnum": "apps.orders.models.Order.PaymentMethod",
+        "DeliveryKindEnum": "apps.delivery.models.DeliveryMethod.Kind",
     },
 }
 
@@ -191,7 +218,9 @@ CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULE: dict = {}
+CELERY_BEAT_SCHEDULE: dict = {
+    "orders-expire-unpaid": {"task": "apps.orders.tasks.expire_unpaid_orders", "schedule": 60.0},
+}
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")
 LOG_FORMAT = env("LOG_FORMAT", default="json")

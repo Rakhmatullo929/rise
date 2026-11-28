@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Разделы</a> ›
+  <a href="{% url 'admin:orders_order_changelist' %}">Заказы</a> ›
+  <a href="{% url 'admin:orders_order_change' order.pk %}">{{ order.number }}</a> › Возврат
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Укажите, сколько штук возвращается. Товар вернётся на склад.
+    {% if order.payment_method == "online" %}Деньги уйдут на карту покупателя через Atmos.{% else %}Деньги отдайте покупателю наличными.{% endif %}
+    Если возвращается весь заказ, вернётся и стоимость доставки.</p>
+  <p>Оплачено: {{ order.paid_amount }} сум, уже возвращено: {{ order.refunded_amount }} сум.</p>
+  <form method="post">
+    {% csrf_token %}
+    <table>
+      <thead><tr><th>Товар</th><th>Размер</th><th>Цена за шт. с учётом скидки</th><th>Можно вернуть</th><th>Вернуть, шт.</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.item.name }} · {{ row.item.color }}<br><small>{{ row.item.sku }}</small></td>
+          <td>{{ row.item.size|default:"—" }}</td>
+          <td>{{ row.amount }}</td>
+          <td>{{ row.left }}</td>
+          <td><input type="number" name="qty_{{ row.item.pk }}" min="0" max="{{ row.left }}" value="0" style="width:64px" {% if not row.left %}disabled{% endif %}></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p><input name="reason" placeholder="Причина" style="width:360px"></p>
+    <input type="submit" value="Оформить возврат" class="default" onclick="return confirm('Оформить возврат?')">
+  </form>
+</div>
+{% endblock %}

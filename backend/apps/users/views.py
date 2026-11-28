@@ -13,6 +13,8 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.core.net import client_ip
+
 from . import codes, services, social
 from .authentication import REFRESH_COOKIE, is_web_client
 from .exceptions import InvalidCredentials, PhoneTaken
@@ -36,12 +38,6 @@ from .serializers import (
 )
 
 AUTH = ["auth"]
-
-
-def client_ip(request) -> str | None:
-    # Caddy дописывает адрес клиента в конец X-Forwarded-For.
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return forwarded.split(",")[-1].strip() if forwarded else request.META.get("REMOTE_ADDR")
 
 
 def registered(phone: str) -> bool:

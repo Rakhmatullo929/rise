@@ -26,6 +26,8 @@ from apps.catalog.models import (
 )
 from apps.catalog.services import build_sku
 from apps.content.models import Banner, Collection, CollectionItem, Page
+from apps.delivery.models import DeliveryMethod, DeliveryZone
+from apps.promo.models import PromoCode
 
 DEFAULT_IMAGES = settings.BASE_DIR.parent / "docs" / "design" / "demo-images"
 
@@ -294,6 +296,58 @@ PAGES = [
 ]
 
 
+# Цены доставки — примерные, владелец задаёт свои в админке.
+DELIVERY = [
+    (
+        "bukhara",
+        "courier",
+        "Курьером по Бухаре",
+        "Buxoro boʻylab kuryer",
+        "Courier in Bukhara",
+        "в день заказа или завтра",
+        "bugun yoki ertaga",
+        "today or tomorrow",
+        25_000,
+        1_000_000,
+    ),
+    (
+        "uzbekistan",
+        "courier",
+        "Доставка по Узбекистану",
+        "Oʻzbekiston boʻylab",
+        "Across Uzbekistan",
+        "2–4 дня",
+        "2–4 kun",
+        "2–4 days",
+        0,
+        1_500_000,
+    ),
+    (
+        "pickup",
+        "pickup",
+        "Самовывоз из магазина",
+        "Doʻkondan olib ketish",
+        "Pick up in store",
+        "Бухара, магазин Rise — через 2 часа",
+        "Buxoro, Rise doʻkoni — 2 soatdan keyin",
+        "Bukhara, Rise store — in 2 hours",
+        0,
+        None,
+    ),
+]
+REGIONS = [
+    ("Ташкент", "Toshkent", "Tashkent", 40_000),
+    ("Самарканд", "Samarqand", "Samarkand", 40_000),
+    ("Навои", "Navoiy", "Navoi", 35_000),
+    ("Кашкадарья", "Qashqadaryo", "Kashkadarya", 45_000),
+    ("Андижан", "Andijon", "Andijan", 55_000),
+    ("Фергана", "Fargʻona", "Fergana", 55_000),
+    ("Наманган", "Namangan", "Namangan", 55_000),
+    ("Хорезм", "Xorazm", "Khorezm", 45_000),
+    ("Каракалпакстан", "Qoraqalpogʻiston", "Karakalpakstan", 60_000),
+]
+
+
 class Command(BaseCommand):
     help = "Заполняет каталог демо-данными для разработки."
 
@@ -452,6 +506,38 @@ class Command(BaseCommand):
                 slug=slug,
                 defaults={"title_ru": ru, "title_uz": uz, "title_en": en, "body_ru": body},
             )
+
+        for position, (code, kind, ru, uz, en, eta_ru, eta_uz, eta_en, price, free_from) in enumerate(DELIVERY):
+            method, _ = DeliveryMethod.objects.update_or_create(
+                code=code,
+                defaults={
+                    "kind": kind,
+                    "name_ru": ru,
+                    "name_uz": uz,
+                    "name_en": en,
+                    "eta_ru": eta_ru,
+                    "eta_uz": eta_uz,
+                    "eta_en": eta_en,
+                    "price": price,
+                    "free_from": free_from,
+                    "position": position,
+                },
+            )
+            if code == "uzbekistan":
+                for zone_position, (zone_ru, zone_uz, zone_en, zone_price) in enumerate(REGIONS):
+                    DeliveryZone.objects.update_or_create(
+                        method=method,
+                        name_ru=zone_ru,
+                        defaults={
+                            "name_uz": zone_uz,
+                            "name_en": zone_en,
+                            "price": zone_price,
+                            "position": zone_position,
+                        },
+                    )
+        PromoCode.objects.update_or_create(
+            code="RISE10", defaults={"kind": PromoCode.Kind.PERCENT, "value": 10, "min_subtotal": 300_000}
+        )
 
         self.stdout.write(
             self.style.SUCCESS(

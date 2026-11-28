@@ -51,3 +51,9 @@ class SmsFailed(APIException):
     status_code = status.HTTP_502_BAD_GATEWAY
     default_code = "sms_failed"
     default_detail = "Не удалось отправить SMS. Попробуйте позже."
+
+
+class ActiveOrders(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "active_orders"
+    default_detail = "Есть заказ в работе. Удалить аккаунт можно после его выдачи или отмены."

@@ -19,7 +19,6 @@ export function CartView() {
   const t = dict.cart;
   const [cart, setLocalCart] = useState<Cart | null>(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   const apply = (data: Cart | undefined, apiError?: unknown) => {
     if (data) {
@@ -140,16 +139,20 @@ export function CartView() {
           <span className="font-semibold">{t.total}</span>
           <span className="text-2xl font-semibold">{formatPrice(cart.subtotal, locale)}</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setNotice(t.checkoutSoon)}
-          disabled={cart.count === 0}
-          className="mt-4 h-14 rounded-sm bg-ink text-base font-semibold text-white disabled:opacity-50"
-        >
-          {t.checkout}
-        </button>
+        {cart.count > 0 ? (
+          <Link
+            href={`/${locale}/checkout`}
+            className="mt-4 flex h-14 items-center justify-center rounded-sm bg-ink text-base font-semibold text-white"
+          >
+            {t.checkout}
+          </Link>
+        ) : (
+          <span className="mt-4 flex h-14 items-center justify-center rounded-sm bg-ink text-base font-semibold text-white opacity-50">
+            {t.checkout}
+          </span>
+        )}
         <p role="status" className="min-h-5 text-sm text-graphite">
-          {notice || error}
+          {error}
         </p>
       </aside>
     </div>

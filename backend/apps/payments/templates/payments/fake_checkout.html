@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовая оплата — Rise</title>
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4efe6; color: #111; display: grid; place-items: center; min-height: 100vh; }
+    main { background: #fff; padding: 32px; width: min(360px, calc(100vw - 32px)); box-sizing: border-box; }
+    .note { font-size: 13px; color: #6b6259; border-left: 2px solid #c8b89e; padding-left: 10px; }
+    .sum { font-size: 32px; font-weight: 600; margin: 8px 0 24px; }
+    button { width: 100%; padding: 14px; font: inherit; border: 1px solid #111; cursor: pointer; margin-top: 8px; }
+    .pay { background: #111; color: #fff; }
+    .decline { background: #fff; color: #111; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="note">Тестовая оплата: деньги не списываются. На сервере вместо этой страницы — Atmos.</p>
+  <div>Заказ {{ order.number }}</div>
+  <div class="sum">{{ amount }} сум</div>
+  {% if payment.status == "pending" %}
+  <form method="post"><button class="pay" name="action" value="pay">Оплатить</button></form>
+  <form method="post"><button class="decline" name="action" value="decline">Отказаться</button></form>
+  {% else %}
+  <p>Платёж уже обработан: {{ payment.get_status_display }}.</p>
+  <form method="post"><button class="pay">Вернуться в магазин</button></form>
+  {% endif %}
+</main>
+</body>
+</html>

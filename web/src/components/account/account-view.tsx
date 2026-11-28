@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Schemas } from "@rise/api-client";
@@ -180,6 +181,7 @@ function Addresses() {
 
 export function AccountView() {
   const { api, dict, ready, user, setUser, openAuth, logout, locale } = useSession();
+  const [deleteError, setDeleteError] = useState("");
   const router = useRouter();
   const t = dict.account;
   const confirm = useRef<HTMLDialogElement>(null);
@@ -214,6 +216,10 @@ export function AccountView() {
 
   return (
     <div>
+      <Link href={`/${locale}/orders`} className="mb-6 flex items-center justify-between bg-sand-light px-5 py-4 font-semibold">
+        {t.orders}
+        <span aria-hidden>→</span>
+      </Link>
       <Section title={t.profile}>
         <form
           className="grid gap-3 sm:grid-cols-2"
@@ -284,7 +290,11 @@ export function AccountView() {
           <button
             type="button"
             onClick={async () => {
-              await api.DELETE("/api/v1/me");
+              const { error: apiError } = await api.DELETE("/api/v1/me");
+              if (apiError) {
+                setDeleteError(apiErrorMessage(apiError, dict.errors));
+                return;
+              }
               setUser(null);
               confirm.current?.close();
               router.push(`/${locale}`);
@@ -297,6 +307,9 @@ export function AccountView() {
             {t.cancel}
           </button>
         </div>
+        <p role="alert" className="mt-3 text-sm text-brick">
+          {deleteError}
+        </p>
       </dialog>
     </div>
   );

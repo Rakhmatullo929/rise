@@ -1,0 +1,36 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+  {% if change %}
+    <li><a href="{% url 'admin:orders_order_picking' original.pk %}" target="_blank">Лист сборки</a></li>
+    {% if original.status == "paid" or original.status == "assembling" or original.status == "shipped" or original.status == "delivered" %}
+      <li><a href="{% url 'admin:orders_order_refund' original.pk %}">Возврат</a></li>
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+
+{% block after_field_sets %}
+  {% if change and next_statuses %}
+    <fieldset class="module aligned">
+      <h2>Сменить статус</h2>
+      <div class="form-row">
+        <p>Сейчас: <b>{{ original.get_status_display }}</b>.
+          Отмена и возврат возвращают товар на склад{% if original.payment_method == "online" %}, а оплаченные деньги — на карту через Atmos{% endif %}.</p>
+        {% for value, label in next_statuses %}
+          <button type="submit" form="status-form" name="status" value="{{ value }}"
+                  class="button" style="margin:4px 8px 4px 0{% if value == 'cancelled' or value == 'returned' %};background:#ba2121{% endif %}"
+                  {% if value == 'cancelled' or value == 'returned' %}onclick="return confirm('{{ label }}: подтвердить?')"{% endif %}>{{ label }}</button>
+        {% endfor %}
+        <div style="margin-top:8px"><input form="status-form" name="comment" placeholder="Комментарий (необязательно)" style="width:360px"></div>
+      </div>
+    </fieldset>
+  {% endif %}
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+  {{ block.super }}
+  {% if change %}
+    <form id="status-form" method="post" action="{% url 'admin:orders_order_status' original.pk %}">{% csrf_token %}</form>
+  {% endif %}
+{% endblock %}

@@ -1012,6 +1012,54 @@
                 }
             }
         },
+        "/api/v1/checkout/quote": {
+            "post": {
+                "operationId": "checkout_quote",
+                "description": "Расчёт заказа по корзине: товары, скидка по промокоду, доставка, итог. Ничего не сохраняет.",
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuoteRequestRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuoteRequestRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/QuoteRequestRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Quote"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/content/home": {
             "get": {
                 "operationId": "content_home",
@@ -1544,6 +1592,298 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/CodeSent"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/orders": {
+            "get": {
+                "operationId": "orders_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "A page number within the paginated result set.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "Number of results to return per page.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedOrderListList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders_create",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "UUID, один на попытку оформления. Повтор с тем же ключом вернёт уже созданный заказ."
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderCreated"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderCreated"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{number}": {
+            "get": {
+                "operationId": "orders_detail",
+                "description": "Заказ покупателя. Пока заказ ждёт оплаты, каждый просмотр (не чаще раза в 3 секунды) сверяет оплату.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{number}/cancel": {
+            "post": {
+                "operationId": "orders_cancel",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{number}/pay": {
+            "post": {
+                "operationId": "orders_pay",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentLink"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/orders/{number}/repeat": {
+            "post": {
+                "operationId": "orders_repeat",
+                "description": "Кладёт в корзину то, что из заказа есть в наличии.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "orders"
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    },
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RepeatResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/atmos/callback": {
+            "post": {
+                "operationId": "payments_atmos_callback",
+                "description": "Уведомление Atmos об оплате. Это только сигнал: статус проверяется запросом к Atmos.",
+                "tags": [
+                    "payments"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentCallbackAnswer"
                                 }
                             }
                         },
@@ -2140,6 +2480,66 @@
                     "slug"
                 ]
             },
+            "DeliveryKindEnum": {
+                "enum": [
+                    "courier",
+                    "pickup"
+                ],
+                "type": "string",
+                "description": "* `courier` - Доставка по адресу\n* `pickup` - Самовывоз"
+            },
+            "DeliveryOption": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/DeliveryKindEnum"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "eta": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "null — цена зависит от региона"
+                    },
+                    "free_from": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "zones": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Zone"
+                        }
+                    }
+                },
+                "required": [
+                    "code",
+                    "eta",
+                    "free_from",
+                    "kind",
+                    "name",
+                    "price",
+                    "zones"
+                ]
+            },
+            "ErrorEnum": {
+                "enum": [
+                    "not_found",
+                    "expired",
+                    "min_subtotal",
+                    "used_up",
+                    "already_used"
+                ],
+                "type": "string",
+                "description": "* `not_found` - Такого промокода нет.\n* `expired` - Срок действия промокода истёк.\n* `min_subtotal` - Сумма заказа меньше минимальной для этого промокода.\n* `used_up` - Промокод больше не действует.\n* `already_used` - Вы уже использовали этот промокод."
+            },
             "Facets": {
                 "type": "object",
                 "properties": {
@@ -2295,6 +2695,435 @@
                 "type": "string",
                 "description": "* `price_up` - Цена выросла\n* `price_down` - Цена снизилась\n* `quantity_reduced` - Количество уменьшено до остатка\n* `unavailable` - Нет в наличии"
             },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
+            "OrderCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "delivery_method": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "delivery_zone": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "promo_code": {
+                        "type": "string",
+                        "maxLength": 40
+                    },
+                    "payment_method": {
+                        "$ref": "#/components/schemas/PaymentMethodEnum"
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Пусто — телефон аккаунта",
+                        "maxLength": 16
+                    },
+                    "city": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "street": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "house": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "apartment": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "landmark": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "comment": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "expected_total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Итог, который видел покупатель. Если он изменился — ответ 409."
+                    }
+                },
+                "required": [
+                    "contact_name",
+                    "delivery_method",
+                    "payment_method"
+                ]
+            },
+            "OrderCreated": {
+                "type": "object",
+                "properties": {
+                    "order": {
+                        "$ref": "#/components/schemas/OrderDetail"
+                    },
+                    "payment_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "description": "Куда отправить покупателя для оплаты картой"
+                    }
+                },
+                "required": [
+                    "order",
+                    "payment_url"
+                ]
+            },
+            "OrderDelivery": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "$ref": "#/components/schemas/DeliveryKindEnum"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "zone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "address",
+                    "kind",
+                    "landmark",
+                    "name",
+                    "zone"
+                ]
+            },
+            "OrderDetail": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Номер"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OrderStatusEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Статус"
+                    },
+                    "payment_method": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaymentMethodEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Оплата"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Итого, сум"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Создан"
+                    },
+                    "items_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Имя"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Телефон"
+                    },
+                    "comment": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Комментарий"
+                    },
+                    "subtotal": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Товары, сум"
+                    },
+                    "discount": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Скидка, сум"
+                    },
+                    "promo_code": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "delivery_price": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Доставка, сум"
+                    },
+                    "paid_amount": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Оплачено, сум"
+                    },
+                    "refunded_amount": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Возвращено, сум"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItem"
+                        },
+                        "readOnly": true
+                    },
+                    "delivery": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OrderDelivery"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderHistory"
+                        },
+                        "readOnly": true
+                    },
+                    "can_pay": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "can_cancel": {
+                        "type": "boolean",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "can_cancel",
+                    "can_pay",
+                    "comment",
+                    "contact_name",
+                    "created_at",
+                    "delivery",
+                    "delivery_price",
+                    "discount",
+                    "history",
+                    "images",
+                    "items",
+                    "items_count",
+                    "number",
+                    "paid_amount",
+                    "payment_method",
+                    "phone",
+                    "promo_code",
+                    "refunded_amount",
+                    "status",
+                    "subtotal",
+                    "total"
+                ]
+            },
+            "OrderHistory": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/OrderStatusEnum"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "status"
+                ]
+            },
+            "OrderItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "variant_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "title": "Вариант",
+                        "readOnly": true
+                    },
+                    "product_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Товар"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "sku": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Артикул"
+                    },
+                    "color": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Цвет"
+                    },
+                    "size": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Размер"
+                    },
+                    "price": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Цена, сум"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Количество"
+                    },
+                    "refunded_quantity": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Возвращено, шт."
+                    },
+                    "line_total": {
+                        "type": "integer",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "color",
+                    "id",
+                    "image",
+                    "line_total",
+                    "name",
+                    "price",
+                    "product_slug",
+                    "quantity",
+                    "refunded_quantity",
+                    "size",
+                    "sku",
+                    "variant_id"
+                ]
+            },
+            "OrderList": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Номер"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OrderStatusEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Статус"
+                    },
+                    "payment_method": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaymentMethodEnum"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Оплата"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "title": "Итого, сум"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "Создан"
+                    },
+                    "items_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "images",
+                    "items_count",
+                    "number",
+                    "payment_method",
+                    "status",
+                    "total"
+                ]
+            },
+            "OrderStatusEnum": {
+                "enum": [
+                    "created",
+                    "awaiting_payment",
+                    "paid",
+                    "assembling",
+                    "shipped",
+                    "delivered",
+                    "cancelled",
+                    "returned"
+                ],
+                "type": "string",
+                "description": "* `created` - Создан\n* `awaiting_payment` - Ожидает оплаты\n* `paid` - Оплачен\n* `assembling` - Собирается\n* `shipped` - Отправлен\n* `delivered` - Доставлен\n* `cancelled` - Отменён\n* `returned` - Возвращён"
+            },
             "Page": {
                 "type": "object",
                 "properties": {
@@ -2325,6 +3154,37 @@
                     "title",
                     "updated_at"
                 ]
+            },
+            "PaginatedOrderListList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderList"
+                        }
+                    }
+                }
             },
             "PaginatedProductCardList": {
                 "type": "object",
@@ -2464,6 +3324,41 @@
                         "$ref": "#/components/schemas/LanguageEnum"
                     }
                 }
+            },
+            "PaymentCallbackAnswer": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message",
+                    "status"
+                ]
+            },
+            "PaymentLink": {
+                "type": "object",
+                "properties": {
+                    "payment_url": {
+                        "type": "string",
+                        "format": "uri"
+                    }
+                },
+                "required": [
+                    "payment_url"
+                ]
+            },
+            "PaymentMethodEnum": {
+                "enum": [
+                    "online",
+                    "cash"
+                ],
+                "type": "string",
+                "description": "* `online` - Картой онлайн (Atmos)\n* `cash` - При получении"
             },
             "PhoneRequestRequest": {
                 "type": "object",
@@ -2740,6 +3635,37 @@
                     "variants"
                 ]
             },
+            "PromoStatus": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "applied": {
+                        "type": "boolean"
+                    },
+                    "error": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ErrorEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "applied",
+                    "code",
+                    "error",
+                    "message"
+                ]
+            },
             "Providers": {
                 "type": "object",
                 "properties": {
@@ -2757,6 +3683,122 @@
                     "google_client_id",
                     "telegram_bot"
                 ]
+            },
+            "Quote": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/QuoteItem"
+                        }
+                    },
+                    "unavailable_count": {
+                        "type": "integer",
+                        "description": "Позиции корзины, которых нет в наличии: в заказ не войдут"
+                    },
+                    "subtotal": {
+                        "type": "integer"
+                    },
+                    "discount": {
+                        "type": "integer"
+                    },
+                    "delivery_price": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "promo": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PromoStatus"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "delivery_methods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DeliveryOption"
+                        }
+                    },
+                    "phone_verified": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "delivery_methods",
+                    "delivery_price",
+                    "discount",
+                    "items",
+                    "phone_verified",
+                    "promo",
+                    "subtotal",
+                    "total",
+                    "unavailable_count"
+                ]
+            },
+            "QuoteItem": {
+                "type": "object",
+                "properties": {
+                    "variant_id": {
+                        "type": "integer"
+                    },
+                    "product_slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "color": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "line_total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "color",
+                    "image",
+                    "line_total",
+                    "name",
+                    "price",
+                    "product_slug",
+                    "quantity",
+                    "size",
+                    "variant_id"
+                ]
+            },
+            "QuoteRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "delivery_method": {
+                        "type": "string"
+                    },
+                    "delivery_zone": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "promo_code": {
+                        "type": "string",
+                        "maxLength": 40
+                    }
+                }
             },
             "RefreshRequest": {
                 "type": "object",
@@ -2789,6 +3831,23 @@
                 "required": [
                     "password",
                     "token"
+                ]
+            },
+            "RepeatResult": {
+                "type": "object",
+                "properties": {
+                    "added": {
+                        "type": "integer",
+                        "description": "Сколько позиций добавлено в корзину"
+                    },
+                    "skipped": {
+                        "type": "integer",
+                        "description": "Сколько позиций нет в наличии"
+                    }
+                },
+                "required": [
+                    "added",
+                    "skipped"
                 ]
             },
             "SeasonEnum": {
@@ -3084,6 +4143,26 @@
                 },
                 "required": [
                     "product"
+                ]
+            },
+            "Zone": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "integer",
+                        "description": "Цена для текущей суммы заказа (0 — бесплатно)"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "price"
                 ]
             }
         },
